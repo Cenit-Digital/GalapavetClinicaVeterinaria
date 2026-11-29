@@ -43,6 +43,10 @@ describe('esAncla distingue un destino de sección ("#...") de uno de subpágina
  * no dependa únicamente de `App.test.tsx`/`PaginaCampanas.test.tsx`.
  */
 describe('esPaginaActual marca como actual solo el destino de subpágina que coincide con la ruta activa', () => {
+  it.each(['/campanas', '/blog', '/tienda'])('marca %s cuando Pages añade la barra de directorio', (ruta) => {
+    expect(esPaginaActual(ruta, ruta + '/')).toBe(true)
+  })
+
   it('un destino de subpágina que coincide exactamente con la ruta activa es la página actual', () => {
     expect(esPaginaActual('/campanas', '/campanas')).toBe(true)
   })

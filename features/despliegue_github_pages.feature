@@ -512,3 +512,13 @@ Feature: Despliegue en GitHub Pages: la web funciona bajo su subpath real igual 
     Then los 5 tests pasan a verde como consecuencia directa de que las imágenes y "og:image" ya resuelven bajo el subpath, sin que ninguno de los 5 reescriba su aserción original
     And el código de salida es 0 y el recuento de tests que fallan en toda la puerta es exactamente 0
     And ninguno de los tests de la puerta que ya estaban en verde antes de esta enmienda pasa a rojo por ella
+
+
+  @s25
+  Scenario: Las tres secciones del menú tienen entrada estática propia en Pages
+    Given el artefacto de producción con la base del repositorio
+    When se abren o recargan Campañas, Blog y Tienda directamente en un servidor estático sin fallback SPA
+    Then cada sección responde HTTP 200 después del redireccionamiento estándar de directorio
+    And conserva parámetros y fragmento de la URL, carga sus recursos con HTTP 200 y marca el enlace actual
+    And muestra la misma sección que al navegar desde la portada
+    And una URL inexistente conserva HTTP 404
