@@ -42,7 +42,7 @@ export function esAncla(destino: string): boolean {
  * (`pagina_campanas.feature` @s1).
  */
 export function esPaginaActual(destino: string, rutaActual: string): boolean {
-  return !esAncla(destino) && destino === rutaActual
+  return !esAncla(destino) && (destino === rutaActual || destino + '/' === rutaActual)
 }
 
 /**
