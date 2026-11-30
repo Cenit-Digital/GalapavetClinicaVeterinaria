@@ -6,7 +6,7 @@
   "commands": {
     "install": "pnpm install",
     "lint": "pnpm run lint && pnpm run typecheck",
-    "test": "pnpm run test",
+    "test": "node scripts/ci-tests.mjs",
     "mutate": "pnpm exec stryker run",
     "build": "pnpm run build"
   },

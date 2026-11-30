@@ -1,0 +1,22 @@
+[
+  {
+    "pr": 9,
+    "head": "52adfb54d8c3c2c9c88b8513c6818f652b21a743",
+    "files": [
+      "features/despliegue_github_pages.feature",
+      "package.json",
+      "src/artefacto-pages.test.ts",
+      "src/components/Cabecera-logica.test.ts",
+      "src/components/Cabecera-logica.ts",
+      "tests/e2e/pages-http.spec.ts",
+      "tools/preparar-pages.ts"
+    ]
+  },
+  {
+    "pr": 7,
+    "head": "8e92bf2b7c2c459a6b350781f76a6498ed33a33d",
+    "files": [
+      ".github/workflows/pr-body.yml"
+    ]
+  }
+]
