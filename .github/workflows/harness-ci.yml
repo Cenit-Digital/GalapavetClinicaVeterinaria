@@ -56,6 +56,8 @@ jobs:
         run: node --test scripts/ci.test.mjs
 
   python-example:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     name: Ejemplo Python (init + mutación 100%)
     runs-on: ubuntu-latest
     defaults:
@@ -85,6 +87,8 @@ jobs:
           node ../../.harness/harness.mjs mutate src/cli.py
 
   node-example:
+    needs: scope
+    if: needs.scope.outputs.mode == 'full'
     name: Ejemplo Node (init + mutación 100%)
     runs-on: ubuntu-latest
     defaults:

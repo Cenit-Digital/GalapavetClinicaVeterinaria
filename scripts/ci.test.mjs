@@ -108,15 +108,62 @@ test('el arnés local invoca realmente la suite unitaria separada de E2E y propa
 })
 
 function results(mode = 'affected') { return Object.fromEntries(['scope', 'root-harness', 'python-example', 'node-example', 'e2e'].map((name) => [name, { result: 'success', outputs: { mode } }])) }
-test('gate exige todas las puertas públicas y rechaza fallos, cancelaciones y saltos', () => {
-  for (const mode of ['full', 'affected']) assert.equal(gate(results(mode)), true)
-  for (const job of Object.keys(results())) for (const result of ['failure', 'cancelled', 'skipped', 'unknown']) assert.equal(gate({ ...results(), [job]: { result } }), false, `${job} ${result}`)
+test('los ejemplos solo se omiten en una batería afectada y el producto sigue siendo obligatorio', () => {
+  for (const mode of ['full', 'affected']) {
+    const data = results(mode)
+    for (const name of ['python-example', 'node-example']) data[name].result = mode === 'full' ? 'success' : 'skipped'
+    assert.equal(gate(data), true, mode)
+    for (const name of Object.keys(data)) {
+      for (const state of ['failure', 'cancelled', 'unknown']) {
+        assert.equal(gate({ ...data, [name]: { ...data[name], result: state } }), false, name)
+      }
+      const wrong = data[name].result === 'success' ? 'skipped' : 'success'
+      assert.equal(gate({ ...data, [name]: { ...data[name], result: wrong } }), false, name)
+    }
+  }
   assert.equal(gate({}), false)
   assert.equal(gate({ ...results(), scope: { result: 'success', outputs: { mode: 'unknown' } } }), false)
 })
 
+test('un PR de pruebas web ejecuta exactamente los ficheros cambiados y el humo', () => fixture(({ env, dir }) => {
+  const git = (...args) => execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trim()
+  const file = 'src/pages/PaginaCampanas.test.tsx'
+  fs.mkdirSync('src/pages', { recursive: true })
+  fs.writeFileSync('src/pages/PaginaCampanas.tsx', 'export {}')
+  fs.writeFileSync(file, 'export {}')
+  git('add', '.'); git('commit', '-qm', 'producto')
+  const base = git('rev-parse', 'HEAD')
+  const event = JSON.parse(read(env.GITHUB_EVENT_PATH))
+  event.pull_request.base.sha = base
+  function evaluate() {
+    git('add', '-A', '--', 'src'); git('commit', '-qm', 'cambio')
+    event.pull_request.head.sha = git('rev-parse', 'HEAD')
+    fs.writeFileSync(env.GITHUB_EVENT_PATH, JSON.stringify(event))
+    return plan(env)
+  }
+  fs.appendFileSync(file, '// modificación')
+  const selected = evaluate()
+  assert.equal(selected.mode, 'affected')
+  assert.deepEqual(new Set(selected.tests), new Set([...map().smoke, file]))
+  fs.writeFileSync('src/pages/PaginaCampanas.test.ts', 'export {}')
+  const added = evaluate()
+  assert.equal(added.mode, 'affected')
+  assert.ok(added.tests.includes('src/pages/PaginaCampanas.test.ts'))
+  fs.writeFileSync('src/App.tsx', 'export {}')
+  assert.equal(evaluate().mode, 'full')
+  fs.unlinkSync('src/App.tsx')
+  fs.writeFileSync('src/pages/PaginaCampanas.tsx', 'export const page = true')
+  assert.equal(evaluate().mode, 'full')
+  fs.writeFileSync('src/pages/PaginaCampanas.tsx', 'export {}')
+  fs.writeFileSync('src/pages/Huerfano.test.tsx', 'export {}')
+  assert.equal(evaluate().mode, 'full')
+  fs.unlinkSync('src/pages/Huerfano.test.tsx')
+  fs.unlinkSync(file)
+  assert.equal(evaluate().mode, 'full')
+}))
+
 test('gate CLI devuelve el resultado exigido por los jobs', () => {
-  for (const [data, code] of [[results(), 0], [{}, 1]]) {
+  for (const [data, code] of [[results('full'), 0], [{}, 1]]) {
     const r = spawnSync(process.execPath, ['scripts/ci-plan.mjs', '--gate'], { encoding: 'utf8', env: { ...process.env, GALAPAVET_CI_RESULTS: JSON.stringify(data) } }); assert.equal(r.status, code, r.stderr)
   }
 })
@@ -134,7 +181,11 @@ test('CI conserva los runners públicos, ejemplos, E2E completo y cron de main',
   assert.equal(JSON.parse(read('harness.config.json')).commands.test, 'node scripts/ci-tests.mjs')
   const ci = read('.github/workflows/harness-ci.yml')
   for (const fragment of ['needs: scope', 'fetch-depth: 0', 'cron: "43 3 * * *"', 'if: always()', 'node scripts/ci-plan.mjs --gate', 'pnpm run test:e2e', 'node .harness/ci-report.mjs', 'issues: write', 'mutate src/notes.py', 'mutate src/notes.mjs']) assert.ok(ci.includes(fragment), fragment)
-  assert.ok(!ci.includes('cenit-runners')); assert.ok(!ci.includes('needs.scope.outputs.mode'))
+  assert.ok(!ci.includes('cenit-runners')); for (const job of ['python-example', 'node-example']) {
+    const block = ci.split('  ' + job + ':')[1].split(/\n  [a-z][\w-]*:/)[0]
+    assert.ok(block.includes('needs: scope'))
+    assert.ok(block.includes("if: needs.scope.outputs.mode == 'full'"))
+  }
   assert.ok(read('playwright.config.ts').includes("testDir: './tests/e2e'")); assert.ok(fs.existsSync('tests/e2e/pages-http.spec.ts'))
 })
 

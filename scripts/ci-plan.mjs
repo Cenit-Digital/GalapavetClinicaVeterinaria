@@ -1,7 +1,8 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { run } from '../.harness/ci-scope.mjs'
+import { execFileSync } from 'node:child_process'
+import { run, selectScope } from '../.harness/ci-scope.mjs'
 
 const full = (reason) => ({ mode: 'full', reason, tests: [], families: [] })
 
@@ -15,13 +16,42 @@ export function hasTests(filter) {
   } catch { return false }
 }
 
+function webTestScope(base, head) {
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' })
+  const diff = git('diff', '--no-renames', '--name-status', '-z', base + '...' + head, '--').split('\0')
+  diff.pop()
+  const files = []
+  for (let i = 0; i < diff.length; i += 2) {
+    const file = diff[i + 1]
+    if (!['A', 'M'].includes(diff[i]) || !/^src\/[\w./-]+\.test\.tsx?$/.test(file)) return full('unknown-path')
+    files.push(file)
+  }
+  if (!files.length) return full('unknown-path')
+  const config = JSON.parse(fs.readFileSync('scripts/ci-map.json', 'utf8'))
+  const companions = (file) => ['.ts', '.tsx'].map((ext) => file.replace(/\.test\.tsx?$/, ext))
+  const paths = [...new Set(files.flatMap((file) => [file, ...companions(file)]))]
+  const regular = new Set(git('ls-tree', '-z', head, '--', ...paths).split('\0')
+    .filter((entry) => /^100(?:644|755) blob /.test(entry)).map((entry) => entry.split('\t')[1]))
+  const tests = new Set(config.smoke)
+  for (const file of files) {
+    const product = companions(file).filter((name) => regular.has(name))
+    if (!regular.has(file) || !product.length) return full('unknown-path')
+    if (selectScope(config, product, { event: 'pull_request', configPath: 'scripts/ci-map.json' }).reason === 'sensitive') return full('sensitive')
+    const known = selectScope(config, [file], { event: 'pull_request', configPath: 'scripts/ci-map.json' })
+    for (const test of known.tests) tests.add(test)
+    tests.add(file)
+  }
+  return { mode: 'affected', reason: 'web-tests', tests: [...tests], families: [] }
+}
+
 export function plan(env = process.env) {
   if (env.GITHUB_ACTIONS !== 'true' || env.GITHUB_EVENT_NAME !== 'pull_request') return full('outside-pr')
   try {
     const { pull_request: pr } = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, 'utf8'))
     if (!env.GITHUB_REPOSITORY || pr.base.ref !== 'main'
         || pr.base.repo.full_name !== env.GITHUB_REPOSITORY || pr.head.repo.full_name !== env.GITHUB_REPOSITORY) return full('invalid-context')
-    const selected = run(['--event', 'pull_request', '--base', pr.base.sha, '--head', pr.head.sha, '--config', 'scripts/ci-map.json'])
+    let selected = run(['--event', 'pull_request', '--base', pr.base.sha, '--head', pr.head.sha, '--config', 'scripts/ci-map.json'])
+    if (selected.reason === 'unknown-path') selected = webTestScope(pr.base.sha, pr.head.sha)
     if (selected.mode === 'affected' && (!selected.tests.length || !selected.tests.every(hasTests))) return full('missing-tests')
     return selected
   } catch { return full('invalid-context') }
@@ -30,7 +60,9 @@ export function plan(env = process.env) {
 export function gate(results) {
   if (!['full', 'affected'].includes(results?.scope?.outputs?.mode)) return false
   if (Object.values(results).some((job) => !['success', 'skipped'].includes(job.result))) return false
-  return ['scope', 'root-harness', 'python-example', 'node-example', 'e2e']
+  const examples = results.scope.outputs.mode === 'full' ? 'success' : 'skipped'
+  if (['python-example', 'node-example'].some((name) => results[name]?.result !== examples)) return false
+  return ['scope', 'root-harness', 'e2e']
     .every((name) => results[name]?.result === 'success')
 }
 
