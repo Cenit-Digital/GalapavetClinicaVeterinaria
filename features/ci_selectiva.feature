@@ -34,3 +34,10 @@ Feature: CI selectiva de presentación con Pages protegido
     Then se ejecutan la prueba cambiada y el humo del sitio
     And la puerta exige que se omitan las dos mutaciones de ejemplo
     And ambas mutaciones deben pasar en la batería completa
+
+  Scenario: Se conservan las verificaciones de cada integración
+    Given tres pushes a main, dos ejecuciones nocturnas y dos actualizaciones de un mismo PR
+    When GitHub agrupa las ejecuciones de Harness CI
+    Then cada push y cada noche conserva su propio grupo
+    And las dos actualizaciones del PR comparten grupo y la última cancela la anterior
+    And las escrituras de incidencias del workflow permanecen serializadas

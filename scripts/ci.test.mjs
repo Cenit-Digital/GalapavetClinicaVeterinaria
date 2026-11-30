@@ -195,3 +195,27 @@ test('Pages mantiene publicación en main, sus permisos, build y verificación a
   assert.ok(!deploy.includes('pull_request:'))
   assert.ok(deploy.indexOf('node .harness/harness.mjs init') < deploy.indexOf('actions/upload-pages-artifact@'))
 })
+
+test('cada push y cada noche conserva su ejecución, los commits del mismo PR se sustituyen', () => {
+  const workflow = fs.readFileSync('.github/workflows/harness-ci.yml', 'utf8')
+  const concurrencia = workflow.match(/^concurrency:\n((?:  [^\n]+\n)+)/m)?.[1]
+  assert.ok(concurrencia)
+  assert.match(concurrencia, /^  cancel-in-progress: \$\{\{ github.event_name == 'pull_request' \}\}$/m)
+  const expresion = concurrencia.match(/^  group: (.+)$/m)[1]
+  function grupo(evento, ejecucion, pr) {
+    const identidad = expresion
+      .replace('${{ github.event_name }}', evento)
+      .replace('${{ github.event.pull_request.number || github.run_id }}', String(pr ?? ejecucion))
+      .replace('${{ github.event.pull_request.number || github.ref }}', String(pr ?? 'refs/heads/main'))
+    assert.ok(!identidad.includes('${{'), 'Expresión de concurrencia sin verificar: ' + expresion)
+    return identidad
+  }
+  const integraciones = [101, 102, 103].map((id) => grupo('push', id))
+  const noches = [104, 105].map((id) => grupo('schedule', id))
+  assert.equal(new Set([...integraciones, ...noches]).size, 5)
+  assert.equal(grupo('pull_request', 200, 101), grupo('pull_request', 201, 101))
+  assert.notEqual(grupo('pull_request', 200, 101), grupo('pull_request', 201, 102))
+  assert.ok(!integraciones.includes(grupo('pull_request', 200, 101)))
+  const reportero = workflow.split(/^  report-main:$/m)[1]
+  assert.match(reportero, /    concurrency:\n      group: ci-report-\$\{\{ github.workflow \}\}\n      cancel-in-progress: false/)
+})
