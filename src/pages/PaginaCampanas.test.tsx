@@ -303,7 +303,9 @@ describe('@s11 el botón Atrás del navegador devuelve al listado', () => {
 
     expect(window.location.pathname + window.location.search).toBe('/campanas')
     const main = screen.getByRole('main')
-    expect(within(main).getByRole('heading', { level: 1 })).toHaveTextContent('Campañas de prevención')
+    await waitFor(() => {
+      expect(within(main).getByRole('heading', { level: 1 })).toHaveTextContent(/^Campañas de prevención$/)
+    })
     const listado = within(main).getByRole('list', { name: 'Listado de campañas' })
     expect(within(listado).getAllByRole('listitem')).toHaveLength(3)
   })
