@@ -63,11 +63,9 @@
 }
 
 .contenido h1 {
-  // El 16ch del prototipo equivale a ~720 px en Outfit. Como `ch` cambia
-  // con la fuente de respaldo, al bloquear la descarga el titular pasaba de
-  // dos a tres líneas. Este ancho físico conserva la misma composición del
-  // diseño y evita el salto durante `font-display: swap`.
-  width: min(100%, 720px);
+  // Deja sitio a las dos líneas también con DejaVu Sans, más ancha que Outfit.
+  // En una pantalla estrecha sigue mandando el ancho disponible.
+  width: min(100%, 896px);
   margin: 0;
   color: inherit;
   font-family: var(--fuente-titulares);
