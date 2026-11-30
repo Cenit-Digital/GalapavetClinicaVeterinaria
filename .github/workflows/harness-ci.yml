@@ -5,9 +5,15 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "43 3 * * *" # UTC; la ejecución puede retrasarse en GitHub.
 
 permissions:
   contents: read
+
+concurrency:
+  group: harness-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   NO_COLOR: "1"
@@ -15,9 +21,13 @@ env:
 jobs:
   root-harness:
     name: Arnés raíz (init)
+    needs: scope
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - &checkout_full
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: pnpm/action-setup@v6
         with:
           cache: true
@@ -42,6 +52,8 @@ jobs:
       - run: node .harness/harness.mjs init
       - name: Regresión de configuración de mutación
         run: pnpm run test:config
+      - name: Regresiones de selección y contratos de CI
+        run: node --test scripts/ci.test.mjs
 
   python-example:
     name: Ejemplo Python (init + mutación 100%)
@@ -94,3 +106,83 @@ jobs:
           node ../../.harness/harness.mjs mutate src/notes.mjs
           node ../../.harness/harness.mjs mutate src/storage.mjs
           node ../../.harness/harness.mjs mutate src/cli.mjs
+
+
+  scope:
+    name: Alcance de CI
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      mode: ${{ steps.scope.outputs.mode }}
+    steps:
+      - *checkout_full
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - id: scope
+        run: node scripts/ci-plan.mjs --github-output
+
+  e2e:
+    name: E2E y enlaces directos de Pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v6
+        with:
+          cache: true
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps --only-shell chromium
+      # La configuración existente construye y sirve el artefacto de producción; también incluye pages-http.spec.ts.
+      - run: pnpm run test:e2e
+
+  ci-gate:
+    name: CI de Galapavet
+    if: always()
+    needs: [scope, root-harness, python-example, node-example, e2e]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - env:
+          GALAPAVET_CI_RESULTS: ${{ toJSON(needs) }}
+        run: node scripts/ci-plan.mjs --gate
+
+  report-main:
+    name: Incidencia de CI de main
+    if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'schedule')
+    needs: ci-gate
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    concurrency:
+      group: ci-report-${{ github.workflow }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+          package-manager-cache: false
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          WORKFLOW: ${{ github.workflow }}
+          RESULT: ${{ needs.ci-gate.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          status=failure
+          if [ "$RESULT" = success ]; then status=success; fi
+          node .harness/ci-report.mjs --event "$EVENT" --branch main --workflow "$WORKFLOW" --status "$status" --run-url "$RUN_URL"

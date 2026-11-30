@@ -53,7 +53,7 @@ describe('identidad_visual @s48 — la puerta de navegador real es propia y sepa
   it('el comando de test del arnés no incluye "test:e2e"', () => {
     const harness = JSON.parse(textoDeHarnessConfig()) as { commands: { test: string } }
     expect(harness.commands.test).not.toContain('test:e2e')
-    expect(harness.commands.test).toBe('pnpm run test')
+    expect(harness.commands.test).toBe('node scripts/ci-tests.mjs')
   })
 
   it('"playwright.config.ts" ancla "testDir" a "tests/e2e"', () => {

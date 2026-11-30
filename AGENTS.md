@@ -61,6 +61,8 @@ También existen `preview`, `test:watch` y `test:cobertura`.
 
 **Al empezar una tarea.** Lee el issue (objetivo, criterios y plan) o lo que pida la persona, y la «Política de trabajo» del final de este fichero. Opcional y no bloqueante, para cualquier herramienta y si tu repo conserva `scripts/sync-memoria.*`: sincroniza la memoria de la organización con `scripts/sync-memoria.sh` (`pwsh scripts/sync-memoria.ps1` en Windows) y revisa en `.memoria-cache/patterns/` los patrones de la categoría de tu tarea antes de diseñar desde cero, respetando su «Cuándo NO aplica»; si falla (sin red o sin acceso), sigue sin ella y anótalo en el PR (`docs/memoria-organizacional.md`).
 
+**CI selectiva.** El mapa `scripts/ci-map.json` limita la vía parcial a estilos/tests conocidos y mantiene humo de Pages y contratos compartidos. Main, nocturno y cambios sensibles o desconocidos ejecutan todas las pruebas; E2E y los ejemplos permanecen obligatorios y en runners públicos (`docs/ci-galapavet.md`).
+
 **Flujo.**
 - Trabaja en una **rama nueva** desde la rama por defecto y usa **commits convencionales** (`feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`).
 - Antes de pedir revisión, **revisa tu propio diff**: `/code-review` (Claude Code), `/review` (Codex y Copilot CLI) o, si tu herramienta no trae un comando de revisión, pide el diff a otro agente (`reviewer_frontier` o el equivalente).

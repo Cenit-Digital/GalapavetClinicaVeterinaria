@@ -1,0 +1,76 @@
+{
+  "$schema": "../.harness/ci-map.schema.json",
+  "version": 1,
+  "smoke": [
+    "src/App-basename.test.ts",
+    "src/App-logica.test.ts",
+    "src/App.test.tsx",
+    "src/accesibilidad-foco.test.tsx",
+    "src/accesibilidad-teclado.test.tsx",
+    "src/artefacto-pages.test.ts",
+    "src/configuracion-build.test.ts",
+    "src/documento-base-url.test.ts",
+    "src/documento-fuentes.test.ts",
+    "src/documento-github-pages.test.ts",
+    "src/documento-iconos.test.ts",
+    "src/documento.test.ts",
+    "src/enlaces-internos-hrefDeDestino.test.ts",
+    "src/imagenOpenGraph-hrefDeDestino.test.ts",
+    "src/imagenes-hrefDeDestino.test.ts",
+    "src/main.test.tsx",
+    "src/paginasSeo.test.tsx",
+    "src/lib/",
+    "src/styles/",
+    "src/data/"
+  ],
+  "sensitive": [
+    "AGENTS.md",
+    "scripts/",
+    "tools/",
+    "src/data/",
+    "src/styles/",
+    "src/App.tsx",
+    "src/App-logica.ts",
+    "src/main.tsx",
+    "src/lib/site.ts",
+    "src/lib/tecnicaSpaGithubPages.ts",
+    "src/components/Faq.tsx",
+    "src/components/Faq-logica.ts",
+    "public/",
+    "index.html",
+    "package.json",
+    "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
+    "vite.config.ts",
+    "playwright.config.ts",
+    "tsconfig.json",
+    "stryker.config.json",
+    "tests/e2e/"
+  ],
+  "families": [
+    {
+      "name": "faq",
+      "paths": [
+        "src/components/Faq.module.scss",
+        "src/components/Faq.test.tsx",
+        "src/components/Faq-logica.test.ts"
+      ],
+      "tests": [
+        "src/components/Faq.test.tsx",
+        "src/components/Faq-logica.test.ts"
+      ]
+    },
+    {
+      "name": "galeria",
+      "paths": [
+        "src/components/Galeria.module.scss",
+        "src/components/Galeria.test.tsx",
+        "src/components/Galeria-logica.test.ts"
+      ],
+      "tests": [
+        "src/components/Galeria.test.tsx",
+        "src/components/Galeria-logica.test.ts"
+      ]
+    }
+  ]
+}
