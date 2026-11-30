@@ -308,7 +308,7 @@ const DURACION_DE_LA_ENTRADA_MS = 700
 const RETARDO_DE_3_S_MS = 3000
 /** Cubre el retardo de 3 s más la entrada de 700 ms y un margen amplio: la espera del método (1,5 s) no llega. */
 const ESPERA_QUE_ALCANZA_EL_RETARDO_MS = 5000
-const RETENCION_DE_LA_FOTO_MS = 3000
+const RETENCION_DEL_DOCUMENTO_MS = 3000
 /** Tolerancia de la comparación entre el cierre de la animación y el LCP: los dos relojes no se leen en el mismo instante. */
 const UN_FOTOGRAMA_MS = 16
 const PAGINA_VACIA = '<!doctype html><html lang="es"><head><meta charset="utf-8"></head><body></body></html>'
@@ -446,15 +446,19 @@ test.describe('@s11 de hero_reducido_con_animacion: la medida muerde (páginas s
     expect(valorarLasCargas(cargas)).toEqual(unFalloPorCarga(FALLO_DE_RECUENTO))
   })
 
-  test('sobre la portada REAL, con su foto retenida 3 s, la mediana supera 2500 ms: la medida real puede ponerse en rojo', async ({
+  test('con la respuesta de la portada real retenida 3 s, la mediana de LCP supera 2500 ms', async ({
     browser,
     baseURL,
-  }) => {
-    const conLaFotoRetenida = async (page: Page): Promise<void> => {
-      await page.route('**/clinica.webp', async (ruta) => {
-        await new Promise((resolver) => setTimeout(resolver, RETENCION_DE_LA_FOTO_MS))
+  }, testInfo) => {
+    let documentosRetenidos = 0
+    const retenerPortada = async (page: Page): Promise<void> => {
+      await page.route(RUTA_DE_LA_PORTADA, async (ruta) => {
+        if (ruta.request().isNavigationRequest()) {
+          await new Promise((resolver) => setTimeout(resolver, RETENCION_DEL_DOCUMENTO_MS))
+          documentosRetenidos += 1
+        }
         await ruta.continue()
-      })
+      }, { times: 1 })
     }
 
     const cargas = await medirEnParalelo({
@@ -462,11 +466,12 @@ test.describe('@s11 de hero_reducido_con_animacion: la medida muerde (páginas s
       ventana: ESCRITORIO,
       baseURL,
       destino: RUTA_DE_LA_PORTADA,
-      prepararPagina: conLaFotoRetenida,
+      prepararPagina: retenerPortada,
     })
 
+    await testInfo.attach('lcp-portada-retenida.json', { body: JSON.stringify(cargas), contentType: 'application/json' })
+    expect(documentosRetenidos).toBe(CARGAS_DE_LA_PUERTA)
     expect(valorarLasCargas(cargas)).toEqual([expect.stringMatching(FALLO_DE_MEDIANA)])
-    expect(cargas.map((carga) => carga.candidatos.at(-1)?.elemento)).toEqual(['IMG', 'IMG', 'IMG'])
   })
 })
 
@@ -491,6 +496,11 @@ test.describe('@s11 de hero_reducido_con_animacion: la valoración de las cargas
     const cargas = [132, 136, 152, 104, 96].map(cargaConUltimo)
 
     expect(valorarLasCargas(cargas)).toEqual([])
+  })
+
+  test('una imagen y un titular del hero se valoran por su tiempo cuando alternan entre cargas', () => {
+    const cargas = [cargaConUltimo(3100), cargaDe(candidato(100, 'H1', true)), cargaConUltimo(3200)]
+    expect(valorarLasCargas(cargas)).toEqual([expect.stringMatching(/mediana.*3100.*2500/)])
   })
 
   test('una carga sin ningún candidato observado es un fallo que nombra esa carga', () => {
