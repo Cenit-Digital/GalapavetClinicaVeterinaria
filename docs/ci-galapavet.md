@@ -1,7 +1,7 @@
 # CI selectiva de Galapavet
 
 `scripts/ci-plan.mjs` calcula el alcance con el selector oficial de TemplateSSDUncleBob v0.7.0 y el mapa
-`scripts/ci-map.json`. Solo los estilos y tests enumerados de FAQ y galería tienen una selección parcial. Sus componentes
+`scripts/ci-map.json`. Los estilos y tests enumerados de FAQ y galería conservan las pruebas de su familia. Los PR internos que solo añaden o modifican tests de `src/` con un módulo TypeScript asociado y sin rutas sensibles ejecutan el humo, esos tests y los contratos de las familias afectadas. Sus componentes
 y lógica de contenido, datos del cliente, rutas, Pages, dependencias y cualquier archivo desconocido conservan la suite
 completa. #9 (enlaces directos) y #7 (arnés) son casos históricos completos de `scripts/ci-casos.json`.
 
@@ -15,8 +15,7 @@ Fuera de un PR interno contra main se ejecuta `pnpm run test` completo, incluido
 03:43 UTC. GitHub puede retrasar el cron. El build anterior a init se conserva porque los tests leen el artefacto real.
 La configuración y el umbral de Stryker del producto no cambian.
 
-Los jobs nuevos y existentes de Harness CI usan `ubuntu-latest`. Los ejemplos Python/Node y sus mutaciones siguen
-obligatorios. E2E ejecuta la suite Playwright existente completa en ambas vías, con el artefacto de producción y la
+Los jobs nuevos y existentes de Harness CI usan `ubuntu-latest`. Los ejemplos Python y Node ejecutan sus mutaciones en la batería completa. La puerta exige que ambos se omitan cuando el alcance es parcial. E2E ejecuta la suite Playwright existente completa en ambas vías, con el artefacto de producción y la
 regresión HTTP de enlaces directos; los PR nunca consumen runners del servidor. El gate con `always()` exige todos estos
 controles y rechaza fallos, cancelaciones o saltos de un control requerido. El reportero oficial tiene escritura de issues
 solo en su job de main y conserva una incidencia por workflow hasta la recuperación.

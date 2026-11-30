@@ -5,7 +5,7 @@ Feature: CI selectiva de presentación con Pages protegido
     Given un PR interno limitado a los archivos enumerados de una familia
     When el arnés calcula el diff real contra main
     Then ejecuta humo de contratos compartidos y los tests de la familia
-    And los ejemplos y la suite E2E completa permanecen obligatorios
+    And se omiten los ejemplos y la suite E2E completa sigue siendo obligatoria
 
   Scenario: Datos, rutas o cobertura desconocida
     Given el diff de Pages #9, datos clínicos o una ruta sin clasificar
@@ -20,10 +20,17 @@ Feature: CI selectiva de presentación con Pages protegido
 
   Scenario: Falla una puerta obligatoria
     Given los resultados de scope, raíz, ejemplos y E2E
-    When uno falla, se cancela o queda saltado
+    When uno falla, se cancela o se omite una puerta obligatoria para ese alcance
     Then el gate final impide la fusión
 
   Scenario: Publicación del cliente
     When se integra la selección de CI
     Then Pages conserva su publicación y comprobaciones
     And la regresión de entradas HTTP directas sigue ejecutándose
+
+  Scenario: Un PR ordinario modifica una prueba web con producto asociado
+    Given el PR cambia la prueba de navegación de campañas
+    When se selecciona la batería afectada
+    Then se ejecutan la prueba cambiada y el humo del sitio
+    And la puerta exige que se omitan las dos mutaciones de ejemplo
+    And ambas mutaciones deben pasar en la batería completa
