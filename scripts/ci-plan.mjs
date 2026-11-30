@@ -16,9 +16,16 @@ export function hasTests(filter) {
   } catch { return false }
 }
 
+function gitOutput(...args) {
+  return execFileSync('git', args, { encoding: 'utf8' })
+}
+
+function productFiles(file) {
+  return ['.ts', '.tsx'].map((ext) => file.replace(/\.test\.tsx?$/, ext))
+}
+
 function webTestScope(base, head) {
-  const git = (...args) => execFileSync('git', args, { encoding: 'utf8' })
-  const diff = git('diff', '--no-renames', '--name-status', '-z', base + '...' + head, '--').split('\0')
+  const diff = gitOutput('diff', '--no-renames', '--name-status', '-z', base + '...' + head, '--').split('\0')
   diff.pop()
   const files = []
   for (let i = 0; i < diff.length; i += 2) {
@@ -28,13 +35,12 @@ function webTestScope(base, head) {
   }
   if (!files.length) return full('unknown-path')
   const config = JSON.parse(fs.readFileSync('scripts/ci-map.json', 'utf8'))
-  const companions = (file) => ['.ts', '.tsx'].map((ext) => file.replace(/\.test\.tsx?$/, ext))
-  const paths = [...new Set(files.flatMap((file) => [file, ...companions(file)]))]
-  const regular = new Set(git('ls-tree', '-z', head, '--', ...paths).split('\0')
+  const paths = [...new Set(files.flatMap((file) => [file, ...productFiles(file)]))]
+  const regular = new Set(gitOutput('ls-tree', '-z', head, '--', ...paths).split('\0')
     .filter((entry) => /^100(?:644|755) blob /.test(entry)).map((entry) => entry.split('\t')[1]))
   const tests = new Set(config.smoke)
   for (const file of files) {
-    const product = companions(file).filter((name) => regular.has(name))
+    const product = productFiles(file).filter((name) => regular.has(name))
     if (!regular.has(file) || !product.length) return full('unknown-path')
     if (selectScope(config, product, { event: 'pull_request', configPath: 'scripts/ci-map.json' }).reason === 'sensitive') return full('sensitive')
     const known = selectScope(config, [file], { event: 'pull_request', configPath: 'scripts/ci-map.json' })
