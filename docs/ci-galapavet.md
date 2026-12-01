@@ -20,12 +20,14 @@ regresión HTTP de enlaces directos; los PR nunca consumen runners del servidor.
 controles y rechaza fallos, cancelaciones o saltos de un control requerido. El reportero oficial tiene escritura de issues
 solo en su job de main y conserva una incidencia por workflow hasta la recuperación.
 
+El observador de Pages escucha el resultado de cada publicación por push a main y ejecuta el reportero en un runner público. Un fallo abre o actualiza su incidencia y la recuperación la cierra. El reportero usa el intento original de la publicación para descartar avisos retrasados.
+
 ## Importación parcial de la plantilla
 
 El arnés anterior tiene derivas ajenas a esta tarea. Se ejecutó el actualizador oficial en una copia temporal y se
 importaron únicamente seis componentes de CI, cotejando además sus bytes con el tag publicado. La procedencia y los
 SHA256 están en `scripts/ci-template.json`; las pruebas comprueban esos seis archivos sin redefinir el resto del arnés ni
-su manifiesto. La actualización completa se sigue por separado en INFRA-35. No se afirma que todo el arnés esté actualizado.
+su manifiesto. El campo `fileCommits` recoge las revisiones posteriores de archivos individuales, incluido el reportero con el control del intento de origen. La actualización completa se sigue por separado en INFRA-35. No se afirma que todo el arnés esté actualizado.
 
 `deploy-pages.yml` conserva sus triggers, permisos, pasos y dependencias. Este cambio no modifica la web, sus datos ni el
 despliegue del cliente. La comprobación E2E de Harness añade una puerta al PR; la publicación existente continúa con sus
