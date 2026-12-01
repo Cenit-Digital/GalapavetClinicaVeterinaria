@@ -31,13 +31,10 @@ jobs:
       - uses: pnpm/action-setup@v6
         with:
           cache: true
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
-          # El cache de pnpm ya lo gestiona pnpm/action-setup (arriba). Sin este
-          # false, actions/setup-node@v5 auto-detecta el campo "packageManager"
-          # de package.json y activa su propio caché por defecto
-          # (package-manager-cache: true), duplicando el mecanismo de caché.
+          # pnpm/action-setup gestiona la caché de dependencias.
           package-manager-cache: false
       - name: Instalar dependencias
         run: pnpm install --frozen-lockfile
@@ -65,15 +62,10 @@ jobs:
         working-directory: examples/python-notes-cli
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
-          # Este job no usa pnpm (test = "node --test" / unittest, sin
-          # package.json propio bajo examples/). Sin este false,
-          # actions/setup-node@v5 auto-detecta "packageManager": "pnpm@..."
-          # del package.json de la RAÍZ del repo (no respeta el
-          # working-directory del job) y falla intentando ejecutar pnpm, que
-          # aquí no está instalado.
+          # El ejemplo usa solo la biblioteca estándar.
           package-manager-cache: false
       - uses: actions/setup-python@v6
         with:
@@ -96,12 +88,10 @@ jobs:
         working-directory: examples/node-notes-cli
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
-          # Mismo motivo que en el job python-example: este proyecto de
-          # ejemplo no usa pnpm, y el "packageManager" de la raíz del repo se
-          # auto-detecta igualmente pese al working-directory del job.
+          # El ejemplo usa solo la biblioteca estándar.
           package-manager-cache: false
       - name: init (entorno + tests)
         run: node ../../.harness/harness.mjs init
@@ -120,7 +110,7 @@ jobs:
       mode: ${{ steps.scope.outputs.mode }}
     steps:
       - *checkout_full
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
           package-manager-cache: false
@@ -136,7 +126,7 @@ jobs:
       - uses: pnpm/action-setup@v6
         with:
           cache: true
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
           package-manager-cache: false
@@ -153,7 +143,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
           package-manager-cache: false
@@ -176,7 +166,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
           package-manager-cache: false

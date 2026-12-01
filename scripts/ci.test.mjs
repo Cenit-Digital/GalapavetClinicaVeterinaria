@@ -219,3 +219,14 @@ test('cada push y cada noche conserva su ejecución, los commits del mismo PR se
   const reportero = workflow.split(/^  report-main:$/m)[1]
   assert.match(reportero, /    concurrency:\n      group: ci-report-\$\{\{ github.workflow \}\}\n      cancel-in-progress: false/)
 })
+
+test('el arnés usa una revisión inmutable de setup-node y conserva Node 22 sin caché automática', () => {
+  const workflow = read('.github/workflows/harness-ci.yml')
+  const steps = [...workflow.matchAll(/^      - uses: actions\/setup-node@(.*)\n((?:        [^\n]*\n)*)/gm)]
+  assert.ok(steps.length > 0)
+  for (const [, ref, inputs] of steps) {
+    assert.match(ref, /^[a-f0-9]{40} # v\d+\.\d+\.\d+$/)
+    assert.match(inputs, /^          node-version: "22"$/m)
+    assert.match(inputs, /^          package-manager-cache: false$/m)
+  }
+})
