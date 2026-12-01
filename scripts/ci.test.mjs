@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { spawnSync, execFileSync } from 'node:child_process'
+import { report } from '../.harness/ci-report.mjs'
 import { selectScope } from '../.harness/ci-scope.mjs'
 import { plan, gate, hasTests } from './ci-plan.mjs'
 import { commandFor } from './ci-tests.mjs'
@@ -172,6 +173,7 @@ test('solo se importan seis componentes CI oficiales con sus bytes publicados', 
   const metadata = JSON.parse(read('scripts/ci-template.json'))
   assert.equal(metadata.repository, 'https://github.com/Cenit-Digital/TemplateSSDUncleBob.git')
   assert.equal(metadata.commit, '281473726c51607b7179428a22739b179e4753d8')
+  assert.deepEqual(metadata.fileCommits, { '.harness/ci-report.mjs': '2d984d8e512bd57f8c7ec8579613d5b03710f8ab' })
   assert.equal(metadata.ref, 'v0.7.0'); assert.equal(Object.keys(metadata.files).length, 6)
   assert.deepEqual(Object.keys(metadata.files).toSorted(), ['.harness/ci-map.schema.json', '.harness/ci-report.mjs', '.harness/ci-scope.mjs', '.harness/examples/ci-map.json', '.harness/examples/ci-selective.yml', 'docs/ci-selectiva.md'])
   for (const [file, digest] of Object.entries(metadata.files)) assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'), digest, file)
@@ -229,4 +231,50 @@ test('el arnés usa una revisión inmutable de setup-node y conserva Node 22 sin
     assert.match(inputs, /^          node-version: "22"$/m)
     assert.match(inputs, /^          package-manager-cache: false$/m)
   }
+})
+
+test('Pages comunica el resultado de main desde un runner público con permisos limitados', () => {
+  const producer = read('.github/workflows/deploy-pages.yml').match(/^name: (.+)$/m)[1]
+  const workflow = read('.github/workflows/incidencias-ci.yml')
+  assert.ok(workflow.includes(`    workflows: ['${producer}']`))
+  for (const fragment of ['types: [completed]', 'branches: [main]', "workflow_run.event == 'push'", 'workflow_run.head_repository.full_name == github.repository', 'permissions: {}', 'contents: read', 'actions: read', 'issues: write', 'persist-credentials: false', 'node .harness/ci-report.mjs']) {
+    assert.ok(workflow.includes(fragment), fragment)
+  }
+  assert.deepEqual([...workflow.matchAll(/^    runs-on: (.+)$/gm)].map((match) => match[1]), ['ubuntu-latest'])
+  assert.doesNotMatch(workflow, /pull_request_target|workflow_run\.head_sha|pages: write|id-token: write/)
+})
+
+test('un fallo de Pages conserva una incidencia y un intento vencido no revierte la recuperación', async () => {
+  const repo = 'org/web'
+  const repository = { full_name: repo }
+  const run = { workflow_id: 7, name: 'Deploy a GitHub Pages', event: 'push', head_branch: 'main', repository, head_repository: repository, run_number: 10, run_attempt: 1 }
+  const issues = []
+  const writes = []
+  const api = async (method, route, body) => {
+    if (method === 'GET') {
+      if (route.endsWith('/actions/runs/99')) return run
+      if (route.includes('/actions/workflows/7/runs?')) return { workflow_runs: [] }
+      if (route.includes('/issues?')) return issues
+      if (route.endsWith('/labels/harness-ci')) return {}
+    }
+    writes.push(method)
+    if (method === 'POST' && route.endsWith('/issues')) {
+      issues.push({ ...body, number: 1, state: 'open' })
+      return issues[0]
+    }
+    if (method === 'PATCH' && route.endsWith('/issues/1')) return Object.assign(issues[0], body)
+    throw Error(`Petición inesperada: ${method} ${route}`)
+  }
+  const send = async (status, attempt) => (await report({
+    repo, token: 'test', event: run.event, branch: run.head_branch, workflow: run.name, status,
+    attempt, runUrl: 'https://github.com/org/web/actions/runs/99',
+  }, api)).action
+  assert.equal(await send('failure', 1), 'created')
+  assert.equal(await send('failure', 1), 'unchanged')
+  run.run_attempt = 2
+  assert.equal(await send('success', 2), 'closed')
+  assert.equal(await send('failure', 1), 'stale')
+  assert.equal(issues.length, 1)
+  assert.equal(issues[0].state, 'closed')
+  assert.deepEqual(writes, ['POST', 'PATCH'])
 })

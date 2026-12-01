@@ -41,3 +41,8 @@ Feature: CI selectiva de presentación con Pages protegido
     Then cada push y cada noche conserva su propio grupo
     And las dos actualizaciones del PR comparten grupo y la última cancela la anterior
     And las escrituras de incidencias del workflow permanecen serializadas
+
+  Scenario: Se recupera la publicación de Pages en main
+    Given un fallo del workflow de publicación en main
+    When un intento posterior de Pages se completa correctamente
+    Then se cierra su incidencia y un resultado retrasado del intento anterior se descarta

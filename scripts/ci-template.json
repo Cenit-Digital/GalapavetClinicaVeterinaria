@@ -4,10 +4,13 @@
   "commit": "281473726c51607b7179428a22739b179e4753d8",
   "files": {
     ".harness/ci-scope.mjs": "7217f790bfebe88990780de37bca27ec04dc10905cefccb5c59594c084d3d287",
-    ".harness/ci-report.mjs": "40bad88cb484439883b2826e58e79515bc52ceca22c713e95620111a7527c47c",
+    ".harness/ci-report.mjs": "d0618c63a08f4900a8bcd55f2947662d1863157a9313ca4413a83b9bc2c684b5",
     ".harness/ci-map.schema.json": "ee02ab57283e34f37290c0883f8a0890cf0aaef34f2ab85d67e2acc33ca828aa",
     ".harness/examples/ci-map.json": "8996457c825528b5d7dee4174d2a040d84057ed2b27ea53e7e5d65552750347d",
     ".harness/examples/ci-selective.yml": "d0bc71e98b2093a5042331468ae2b24e5e96919e3e8940214359dca766ee7914",
     "docs/ci-selectiva.md": "e6f3a5b8e410e9274921dd71a51e44309a79e751a5fa943868c952ba94f0bb7b"
+  },
+  "fileCommits": {
+    ".harness/ci-report.mjs": "2d984d8e512bd57f8c7ec8579613d5b03710f8ab"
   }
 }
