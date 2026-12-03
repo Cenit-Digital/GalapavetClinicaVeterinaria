@@ -74,7 +74,10 @@
   border-radius: $radio-completo;
   background-color: var(--color-superficie);
   color: var(--color-acento-tinta);
-  font-size: paso-tipografico(-2);
+  // #31: paso -1 (12,8 px), el primero de la escala por encima del suelo de 11 px
+  // de Impeccable para el texto funcional (`undersized-ui-text`), como el descriptor
+  // de la cabecera.
+  font-size: paso-tipografico(-1);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;

@@ -90,12 +90,20 @@ $alto-visible-del-acceso-a-tienda: $area-tactil-minima + espaciado(12) - $ancho-
     letter-spacing: -0.01em;
   }
 
+  // #31 (03/12/2026): del paso -2 (10,24 px) al -1 (12,8 px). Impeccable 4.10.0
+  // (`undersized-ui-text`) pone el suelo del texto funcional en 11 px y el -1 es
+  // el primer paso de la escala que lo supera: no se escribe un tamaño suelto.
+  // El espaciado entre letras baja de 0,16em a 0,08em, el de `pildora-etiqueta`
+  // (`_api.scss`, también versalitas al paso -1): con 0,16em el descriptor, ya más
+  // grande, se truncaba a 390 px; con 0,08em cabe entero desde 375 px (medido en
+  // Chromium con la fuente de marca; por debajo se recorta con la elipsis que ya
+  // tenía, que antes empezaba por debajo de 350 px).
   > span > span {
     overflow: hidden;
     color: var(--color-texto-suave);
-    font-size: paso-tipografico(-2);
+    font-size: paso-tipografico(-1);
     font-weight: 600;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     text-overflow: ellipsis;
     text-transform: uppercase;
     text-wrap: nowrap;
