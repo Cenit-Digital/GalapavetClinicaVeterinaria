@@ -835,25 +835,25 @@ describe('@s39 caso límite — una ficha sin otras campañas no muestra la secc
 // declarar precios" (features/rediseno_visual.feature:595-601).
 // =============================================================================
 
-describe('rediseno_visual @s39 el encabezado de página lleva su cintillo delante del titular', () => {
-  it('un párrafo "Campañas" (no un encabezado) es el elemento inmediatamente anterior al "h1 Campañas de prevención"', () => {
+// ENMIENDA del 03/12/2026 (#31, decisión de Pablo): el encabezado de página ya
+// no lleva el cintillo «Campañas», que Impeccable 4.10.0 marcaba sobre el h1
+// (`hero-eyebrow-chip` en escritorio, `kicker-above-heading` en móvil) y que el
+// propio titular «Campañas de prevención» ya contiene.
+describe('rediseno_visual @s39 el encabezado de página abre con su titular, sin antetítulo', () => {
+  it('no queda ningún párrafo "Campañas" y lo que precede al "h1 Campañas de prevención" no es un párrafo', () => {
     window.history.pushState(null, '', '/campanas')
     renderizarApp()
 
     const main = screen.getByRole('main')
     const encabezado = within(main).getByRole('heading', { level: 1, name: 'Campañas de prevención' })
-    const cintillo = within(main).getByText('Campañas', { selector: 'p' })
 
-    expect(cintillo.tagName).toBe('P')
-    expect(within(main).queryByRole('heading', { name: 'Campañas' })).not.toBeInTheDocument()
-    expect(encabezado.previousElementSibling).toBe(cintillo)
+    expect(within(main).queryByText('Campañas', { selector: 'p' })).toBeNull()
+    expect(encabezado.previousElementSibling?.tagName).not.toBe('P')
   })
-})
 
-describe('rediseno_visual @s39 el cintillo usa el mixin "eyebrow" del sistema', () => {
-  it('el bloque ".cintillo", leído del TEXTO REAL de "PaginaCampanas.module.scss", incluye "@include eyebrow;"', () => {
-    const bloqueCintillo = contenidoDelBloque(TEXTO_MODULO_CAMPANAS, '.cintillo {')
-    expect(bloqueCintillo).toContain('@include eyebrow;')
+  it('el TEXTO REAL de "PaginaCampanas.module.scss" ya no declara ".cintillo" ni incluye el mixin "eyebrow"', () => {
+    expect(TEXTO_MODULO_CAMPANAS).not.toContain('.cintillo')
+    expect(TEXTO_MODULO_CAMPANAS).not.toContain('@include eyebrow')
   })
 })
 

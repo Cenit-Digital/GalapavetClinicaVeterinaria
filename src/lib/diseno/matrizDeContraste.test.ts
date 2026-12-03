@@ -499,7 +499,7 @@ describe('@s9 el anillo de foco existe en las cinco variantes y se distingue de 
 })
 
 describe('@s11 ninguna de las cinco variantes suspende su matriz de uso de color', () => {
-  it('la matriz declara los veintitrés pares (rol, fondo, uso) que el sistema pinta de verdad', () => {
+  it('la matriz declara los veintiún pares (rol, fondo, uso) que el sistema pinta de verdad', () => {
     // 22 desde fidelidad_galeria (03/09/2026): los controles circulares de
     // la galería llevan el borde de control sobre `--color-superficie`, par
     // que ningún módulo pintaba antes (`Galeria.module.scss`, `.controles button`).
@@ -515,14 +515,21 @@ describe('@s11 ninguna de las cinco variantes suspende su matriz de uso de color
     // CTA de la cabecera) y `urgencia` sobre `sobre-primario` (la tarjeta de
     // contacto)—. La matriz vuelve a ser exactamente lo que el sitio pinta;
     // el par sigue siendo APTO y lo custodia @s7 sobre los tokens.
-    expect(MATRIZ_DE_USO_DEL_SISTEMA).toHaveLength(23)
+    // 21 desde #31 (03/12/2026, decisión de Pablo): se retiran los cintillos de
+    // sección, los únicos que pintaban `acento-tinta` directamente sobre
+    // `--color-fondo` y sobre `--color-fondo-alterno`; salen esas dos filas por
+    // la misma regla de la feature 39. El mixin `eyebrow` sigue, pero solo dentro
+    // de tarjetas (`acento-tinta` sobre `superficie`, que se queda).
+    expect(MATRIZ_DE_USO_DEL_SISTEMA).toHaveLength(21)
     expect(MATRIZ_DE_USO_DEL_SISTEMA).toContainEqual({
       rol: 'borde-control',
       fondo: 'superficie',
       uso: 'componente de interfaz o borde de foco',
     })
     expect(MATRIZ_DE_USO_DEL_SISTEMA).toContainEqual({ rol: 'tinta', fondo: 'fondo-alterno', uso: 'texto normal' })
-    expect(MATRIZ_DE_USO_DEL_SISTEMA).toContainEqual({ rol: 'acento-tinta', fondo: 'fondo-alterno', uso: 'texto normal' })
+    expect(MATRIZ_DE_USO_DEL_SISTEMA).not.toContainEqual({ rol: 'acento-tinta', fondo: 'fondo-alterno', uso: 'texto normal' })
+    expect(MATRIZ_DE_USO_DEL_SISTEMA).not.toContainEqual({ rol: 'acento-tinta', fondo: 'fondo', uso: 'texto normal' })
+    expect(MATRIZ_DE_USO_DEL_SISTEMA).toContainEqual({ rol: 'acento-tinta', fondo: 'superficie', uso: 'texto normal' })
     expect(MATRIZ_DE_USO_DEL_SISTEMA).toContainEqual({
       rol: 'sobre-primario',
       fondo: 'tinta',
@@ -532,7 +539,7 @@ describe('@s11 ninguna de las cinco variantes suspende su matriz de uso de color
     // Ningún par repetido: una fila duplicada inflaría el recuento sin
     // comprobar nada nuevo.
     const claves = MATRIZ_DE_USO_DEL_SISTEMA.map((entrada) => `${entrada.rol} sobre ${entrada.fondo}`)
-    expect(new Set(claves).size).toBe(23)
+    expect(new Set(claves).size).toBe(21)
 
     // Todo rol citado existe en el inventario del sistema.
     for (const entrada of MATRIZ_DE_USO_DEL_SISTEMA) {
@@ -578,7 +585,7 @@ describe('@s11 ninguna de las cinco variantes suspende su matriz de uso de color
     )
 
     expect(informe.variantesComprobadas).toBe(5)
-    expect(informe.parejasComprobadas).toBe(115) // 23 pares × 5 variantes
+    expect(informe.parejasComprobadas).toBe(105) // 21 pares × 5 variantes
     expect(informe.suspensos).toEqual([])
     expect(informe.veredicto).toBe('aprobado')
   })
@@ -600,7 +607,7 @@ describe('@s11 ninguna de las cinco variantes suspende su matriz de uso de color
       MATRIZ_DE_USO_DEL_SISTEMA,
     )
 
-    expect(informe.parejasComprobadas).toBe(115) // 23 pares × 5 variantes
+    expect(informe.parejasComprobadas).toBe(105) // 21 pares × 5 variantes
     expect(informe.veredicto).toBe('suspenso')
     expect(informe.suspensos.map(({ variante, rol, fondo }) => `${variante}: ${rol} sobre ${fondo}`)).toEqual([
       'marca: borde-control sobre fondo',

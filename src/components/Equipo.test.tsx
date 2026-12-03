@@ -306,40 +306,25 @@ describe('@s32 cada tarjeta del equipo lleva un avatar de iniciales, nunca una f
   })
 })
 
-describe('@s33 la sección de equipo abre con su cintillo en versalitas', () => {
-  /** El texto tecleado a mano del cintillo — nunca importado de `Equipo.tsx`. */
-  const ROTULO_CINTILLO = 'Equipo'
-
-  it('hay un <p> con el cintillo, antes del <h2> "Nuestro equipo", y no es un encabezado', () => {
+// `rediseno_visual` @s33, ENMENDADO el 03/12/2026 (#31, decisión de Pablo): la
+// sección ya no abre con el cintillo «Equipo». Impeccable 4.10.0 lo marcaba como
+// antetítulo (`kicker-above-heading`) y el h2 «Nuestro equipo» ya lleva esa
+// palabra. La REGIÓN conserva su nombre accesible «Equipo» (ancla del menú).
+describe('@s33 la sección de equipo abre con su titular, sin antetítulo', () => {
+  it('el primer hijo de la cabecera es el <h2> "Nuestro equipo" y no queda ningún «Equipo» suelto en ella', () => {
     renderizarEquipo()
 
-    const seccion = obtenerSeccionEquipo()
+    const cabecera = obtenerSeccionEquipo().querySelector<HTMLElement>('[data-equipo-cabecera]')
+    expect(cabecera).not.toBeNull()
     const encabezado = screen.getByRole('heading', { level: 2, name: 'Nuestro equipo' })
-    const cintillo = within(seccion).getByText(ROTULO_CINTILLO)
-
-    expect(cintillo.tagName).toBe('P')
-    // `compareDocumentPosition` sobre el encabezado, visto DESDE el cintillo:
-    // "FOLLOWING" (4) significa que el encabezado va DESPUÉS del cintillo en
-    // el documento, es decir, que el cintillo lo precede.
-    const posicionRelativa = cintillo.compareDocumentPosition(encabezado)
-    expect(posicionRelativa === Node.DOCUMENT_POSITION_FOLLOWING).toBe(true)
-    expect(screen.queryByRole('heading', { name: ROTULO_CINTILLO })).not.toBeInTheDocument()
+    expect(cabecera?.firstElementChild).toBe(encabezado)
+    expect(within(cabecera as HTMLElement).queryByText('Equipo')).toBeNull()
+    expect(screen.getByRole('region', { name: 'Equipo' })).toBe(obtenerSeccionEquipo())
   })
 
-  it('el cintillo usa el mecanismo real de versalitas con acento tinta, sin excepción de color', () => {
-    // El fondo de "Equipo" lo pinta un ROL DE COLOR del sistema
-    // (`src/pages/Landing.tsx:58-60`, `.seccionAlterna` -> `--color-fondo-alterno`),
-    // no una fotografía a sangre como el Hero: @s33 exige aquí el
-    // "--color-acento-tinta" POR DEFECTO del mixin "eyebrow"
-    // (`src/styles/_api.scss`). La excepción de la Enmienda 2 (un cintillo
-    // propio del Hero en "--color-sobre-primario") quedó derogada el
-    // 13/10/2026 por la feature 48: el Hero ya no lleva ningún cintillo, así
-    // que no hay excepción de color que conceder a nadie.
-    const bloqueEyebrow = /\.eyebrow\s*\{([^}]*)\}/.exec(TEXTO_REAL_DE_EQUIPO_SCSS)?.[1] ?? ''
-    expect(bloqueEyebrow).toContain('@include eyebrow;')
-    // Ninguna declaración "color:" propia: el cintillo hereda el
-    // "--color-acento-tinta" que ya trae el mixin, sin sobrescribirlo.
-    expect(bloqueEyebrow).not.toMatch(/(?<![a-z-])color\s*:/)
+  it('la hoja de estilos ya no declara el cintillo ni incluye el mixin "eyebrow"', () => {
+    expect(TEXTO_REAL_DE_EQUIPO_SCSS).not.toMatch(/\.eyebrow\s*\{/)
+    expect(TEXTO_REAL_DE_EQUIPO_SCSS).not.toContain('@include eyebrow')
   })
 })
 
@@ -355,18 +340,15 @@ describe('@s1 de fidelidad_equipo: la cabecera centrada deriva el recuento de la
   const RESUMEN_CON_LOS_DATOS_REALES =
     'Dos profesionales en el equipo de Galapavet. Pulsa el + para ver la formación publicada.'
 
-  it('la región abre con un bloque de cabecera: cintillo «Equipo», h2 «Nuestro equipo» y el resumen, en ese orden y fuera de toda tarjeta', () => {
+  it('la región abre con un bloque de cabecera: h2 «Nuestro equipo» y el resumen, en ese orden y fuera de toda tarjeta', () => {
     renderizarEquipo()
 
     const cabecera = obtenerSeccionEquipo().querySelector<HTMLElement>('[data-equipo-cabecera]')
     expect(cabecera).not.toBeNull()
-    const cintillo = within(cabecera as HTMLElement).getByText('Equipo')
     const titular = within(cabecera as HTMLElement).getByRole('heading', { level: 2, name: 'Nuestro equipo' })
     const resumen = within(cabecera as HTMLElement).getByText(RESUMEN_CON_LOS_DATOS_REALES)
 
-    expect(cintillo.tagName).toBe('P')
     expect(resumen.tagName).toBe('P')
-    expect(cintillo.compareDocumentPosition(titular) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
     expect(titular.compareDocumentPosition(resumen) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0)
     // El resumen vive FUERA de los `article`: @s7 de `equipo.feature` limita el
     // texto accesible de la tarjeta sin formación a su nombre y su rol.

@@ -10,12 +10,6 @@
 .faq {
   max-width: 860px;
 
-  // Cintillo en versalitas delante del titular (@s33 de
-  // `rediseno_visual.feature`), rótulo real del prototipo (`docs/diseno-claude-design/Veterinaria La Sierra.dc.html:427`).
-  .eyebrow {
-    @include eyebrow;
-  }
-
   .cabecera {
     margin-block-end: espaciado(24);
     text-align: center;

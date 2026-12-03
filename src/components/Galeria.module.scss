@@ -23,11 +23,6 @@
   max-width: 56ch;
 }
 
-.eyebrow {
-  @include eyebrow;
-  margin-block-end: espaciado(12);
-}
-
 // Familia, peso, "letter-spacing" y "line-height" del titular los da ya la
 // regla de encabezados de `global.scss` (`h1..h6`); aquí solo lo que cambia
 // respecto a ella.

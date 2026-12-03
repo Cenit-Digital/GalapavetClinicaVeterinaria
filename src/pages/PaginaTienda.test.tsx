@@ -803,23 +803,26 @@ describe('@s1 la página se anuncia con su encabezado y lleva el aviso de demost
 // cambiar su catálogo" (features/rediseno_visual.feature:585-592).
 // =============================================================================
 
-describe('rediseno_visual @s38 el encabezado de página lleva su cintillo delante del titular', () => {
-  it('un párrafo "Catálogo" (no un encabezado) es el elemento inmediatamente anterior al "h1 Tienda"', () => {
+// ENMIENDA del 03/12/2026 (#31, decisión de Pablo): el encabezado de página ya
+// no lleva el cintillo «Catálogo», que Impeccable 4.10.0 marcaba sobre el h1
+// (`hero-eyebrow-chip` en escritorio, `kicker-above-heading` en móvil). La
+// sección de productos conserva su nombre accesible «Catálogo».
+describe('rediseno_visual @s38 el encabezado de página abre con su titular, sin antetítulo', () => {
+  it('no queda ningún texto "Catálogo" suelto, lo que precede al "h1 Tienda" no es un párrafo y la sección sigue llamándose «Catálogo»', () => {
     renderizarPaginaTienda()
 
     const encabezado = screen.getByRole('heading', { level: 1, name: 'Tienda' })
-    const cintillo = screen.getByText('Catálogo')
 
-    expect(cintillo.tagName).toBe('P')
+    expect(screen.queryByText('Catálogo')).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Catálogo' })).not.toBeInTheDocument()
-    expect(encabezado.previousElementSibling).toBe(cintillo)
+    expect(encabezado.previousElementSibling?.tagName).not.toBe('P')
+    expect(screen.getByRole('region', { name: 'Catálogo' })).toBeInTheDocument()
   })
 })
 
-describe('rediseno_visual @s38 el cintillo y el titular usan las escalas y mixins del sistema, con el ritmo del sistema', () => {
-  it('el bloque ".cintillo", leído del TEXTO REAL de "PaginaTienda.module.scss", incluye "@include eyebrow;"', () => {
-    const bloqueCintillo = contenidoDelBloque(TEXTO_MODULO_TIENDA, '.cintillo {')
-    expect(bloqueCintillo).toContain('@include eyebrow;')
+describe('rediseno_visual @s38 el titular usa las escalas y mixins del sistema, con el ritmo del sistema', () => {
+  it('el TEXTO REAL de "PaginaTienda.module.scss" ya no declara ".cintillo"', () => {
+    expect(TEXTO_MODULO_TIENDA).not.toContain('.cintillo')
   })
 
   it('el bloque "h1", leído del TEXTO REAL de "PaginaTienda.module.scss", usa la fuente y el paso de la escala tipográfica del sistema', () => {

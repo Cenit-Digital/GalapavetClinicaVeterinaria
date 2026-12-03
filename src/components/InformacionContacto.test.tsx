@@ -434,11 +434,15 @@ describe('@s36 la sección de contacto lleva el formulario y el mapa con los tre
 // inventario de 18 módulos con estilos (`inventarioModulos.ts`).
 // ---------------------------------------------------------------------------
 describe('@s1 de fidelidad_contacto: la cabecera de la sección', () => {
-  it('el cintillo "Contacto" es un párrafo, no un encabezado ni un landmark (ensamblaje_landing @s6)', () => {
-    render(<CabeceraDeContacto />)
+  // ENMIENDA del 03/12/2026 (#31, decisión de Pablo; `rediseno_visual` @s33 y
+  // `fidelidad_contacto` @s1): sin el cintillo «Contacto», que Impeccable 4.10.0
+  // marcaba como antetítulo. La cabecera abre con el titular.
+  it('la cabecera abre con el h2, sin cintillo "Contacto", y no hay encabezado ni landmark "Contacto" (ensamblaje_landing @s6)', () => {
+    const { container } = render(<CabeceraDeContacto />)
 
-    const cintillo = screen.getByText('Contacto')
-    expect(cintillo.tagName).toBe('P')
+    const cabecera = container.querySelector('[data-contacto-cabecera]')
+    expect(cabecera?.firstElementChild).toBe(screen.getByRole('heading', { level: 2 }))
+    expect(screen.queryByText('Contacto')).toBeNull()
     expect(screen.queryByRole('heading', { name: 'Contacto' })).not.toBeInTheDocument()
     expect(document.querySelector('[aria-label="Contacto"]')).toBeNull()
   })
@@ -454,8 +458,8 @@ describe('@s1 de fidelidad_contacto: la cabecera de la sección', () => {
       expect(texto).not.toContain(promesa)
     }
     const parrafos = container.querySelectorAll('p')
-    expect(parrafos).toHaveLength(2)
-    expect(parrafos[1]?.textContent?.length ?? 0).toBeGreaterThan(0)
+    expect(parrafos).toHaveLength(1)
+    expect(parrafos[0]?.textContent?.length ?? 0).toBeGreaterThan(0)
   })
 })
 

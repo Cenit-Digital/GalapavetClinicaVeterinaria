@@ -85,9 +85,6 @@ export function Servicios({ catalogo = SERVICIOS }: ServiciosProps = {}): React.
   return (
     <section className={styles.servicios} data-contenedor-principal data-servicios-contenido>
       <div className={styles.encabezado} data-servicios-cabecera>
-        <p className={styles.eyebrow} data-servicios-cintillo>
-          Lo que hacemos
-        </p>
         <h2>
           Servicios veterinarios <em>{`en ${localidad}`}</em>
         </h2>

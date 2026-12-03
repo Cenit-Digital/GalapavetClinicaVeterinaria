@@ -164,8 +164,11 @@ export function ReservaChat(): React.JSX.Element {
   return (
     <section className={styles.reservaChat} data-contenedor-principal>
       <div className={styles.informacion} data-reserva-informacion>
-        <p className={styles.eyebrow}>Reserva de cita</p>
-        <h2>Cuéntanos qué necesita tu mascota</h2>
+        {/* Sin cintillo desde #31 (03/12/2026, `rediseno_visual` @s33 enmendado):
+            Impeccable 4.10.0 marcaba «Reserva de cita» como antetítulo. Ni el
+            titular ni su párrafo decían que la sección es para pedir cita, así
+            que esas palabras pasan al propio titular. */}
+        <h2>Reserva de cita: cuéntanos qué necesita tu mascota</h2>
         <p className={styles.descripcion}>
           Te guiamos paso a paso para preparar tu solicitud con los datos que necesita la clínica.
         </p>

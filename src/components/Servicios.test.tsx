@@ -457,15 +457,12 @@ describe('@s19 la sección usa únicamente imágenes locales decorativas, sin al
 })
 
 /**
- * `features/rediseno_visual.feature` @s33 (bloque D), añadido tras el
- * segundo rechazo del `judge` (`progress/judge_rediseno_visual.md`,
- * hallazgo 1 de la segunda revisión): "Servicios sigue sin cintillo, sin
- * ningún test que lo exija". Mismo patrón que `Equipo.test.tsx`/
- * `CampanasPortada.test.tsx`, adaptado porque aquí el rótulo del cintillo
- * ("Servicios") coincide con el texto del propio `<h2>` — así que, a
- * diferencia de esos dos ficheros, no se puede localizar el cintillo con
- * `getByText` (ambiguo: matchearía los dos). Se localiza por estructura:
- * primer hijo de la sección, con etiqueta `<p>`.
+ * `features/rediseno_visual.feature` @s33, ENMENDADO el 03/12/2026 (#31,
+ * decisión de Pablo): la sección ya no abre con el cintillo «Lo que hacemos».
+ * Impeccable 4.10.0 lo marcaba como antetítulo (`kicker-above-heading`) y el h2
+ * «Servicios veterinarios en Galapagar» ya dice qué es la sección, así que se
+ * quita sin pasar ninguna palabra al titular. Se localiza por estructura: el
+ * primer hijo de la cabecera editorial es el propio h2.
  */
 
 /** El texto REAL de la hoja de estilos de `Servicios`, leído en crudo por Vite (nunca el símbolo `styles` importado: ese es un proxy en jsdom, `vite.config.ts:61-79`). */
@@ -476,52 +473,27 @@ const TEXTO_REAL_DE_SERVICIOS_SCSS = (
   >
 )['./Servicios.module.scss'] as string
 
-describe('@s33 la sección de servicios abre con su cintillo en versalitas', () => {
-  it('hay un único cintillo "Lo que hacemos" dentro de la cabecera de sección, antes del h2 editorial', () => {
+describe('@s33 la sección de servicios abre con su titular, sin antetítulo', () => {
+  it('el primer hijo de la cabecera de sección es el h2 editorial y ya no hay ningún «Lo que hacemos»', () => {
     renderizarServicios()
 
     const seccion = obtenerSeccionServicios()
     const encabezados = screen.getAllByRole('heading', { level: 2, name: /Servicios veterinarios/ })
     expect(encabezados).toHaveLength(1)
-    const encabezado = encabezados[0]!
 
     const cabecera = seccion.querySelector('[data-servicios-cabecera]')
     if (cabecera === null) {
       throw new Error('la sección de servicios no contiene cabecera editorial')
     }
-
-    const cintillo = cabecera.firstElementChild
-    if (cintillo === null) {
-      throw new Error('la cabecera de servicios no tiene ningún primer hijo')
-    }
-
-    // El cintillo es un <p>, nunca un encabezado.
-    expect(cintillo.tagName).toBe('P')
-    expect(cintillo.textContent).toBe('Lo que hacemos')
-    expect(cintillo).not.toBe(encabezado)
-
-    // El cintillo "abre" la sección: precede al h2 en el DOM.
-    const posicionRelativa = cintillo.compareDocumentPosition(encabezado)
-    // eslint-disable-next-line no-bitwise -- API estándar de DOM (`Node.compareDocumentPosition`).
-    expect(posicionRelativa & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(cabecera.firstElementChild).toBe(encabezados[0])
+    expect(within(seccion).queryByText('Lo que hacemos')).toBeNull()
+    expect(seccion.querySelector('[data-servicios-cintillo]')).toBeNull()
   })
 
-  it('".eyebrow" usa el mixin compartido, sin reescribir su color, versalitas ni espaciado entre letras', () => {
+  it('la hoja de estilos ya no declara el cintillo ni incluye el mixin "eyebrow"', () => {
     expect(TEXTO_REAL_DE_SERVICIOS_SCSS.length).toBeGreaterThan(0)
-
-    const bloqueEyebrow = /\.eyebrow\s*\{([^}]*)\}/.exec(TEXTO_REAL_DE_SERVICIOS_SCSS)?.[1] ?? ''
-    // El fondo de "Servicios" es un rol de color del sistema
-    // (`src/pages/Landing.tsx:54-56`, `.seccionAlterna` -> `--color-fondo-alterno`),
-    // no una fotografía a sangre como el Hero: @s33 exige aquí el
-    // "--color-acento-tinta" POR DEFECTO del mixin "eyebrow"
-    // (`src/styles/_api.scss`). La excepción de la Enmienda 2 (un cintillo
-    // propio del Hero en "--color-sobre-primario") quedó derogada el
-    // 13/10/2026 por la feature 48: el Hero ya no lleva ningún cintillo, así
-    // que no hay excepción de color que conceder a nadie.
-    expect(bloqueEyebrow).toContain('@include eyebrow;')
-    expect(bloqueEyebrow).not.toContain('color:')
-    expect(bloqueEyebrow).not.toContain('text-transform:')
-    expect(bloqueEyebrow).not.toContain('letter-spacing:')
+    expect(TEXTO_REAL_DE_SERVICIOS_SCSS).not.toMatch(/\.eyebrow\s*\{/)
+    expect(TEXTO_REAL_DE_SERVICIOS_SCSS).not.toContain('@include eyebrow')
   })
 })
 

@@ -556,6 +556,27 @@ describe('@s34 el panel de conversación abre con una cabecera identificable, co
 // blindan la anatomía del DOM (con doble anclaje de literales a mano) y las
 // reglas fuente del `.module.scss`, leídas con `?raw` por cabecera literal.
 // ---------------------------------------------------------------------------
+// `rediseno_visual` @s33 y @s34, ENMENDADOS el 03/12/2026 (#31, decisión de
+// Pablo): la columna de texto ya no abre con el cintillo «Reserva de cita»
+// (antetítulo para Impeccable 4.10.0). Ni el titular ni su párrafo decían que la
+// sección es para pedir cita, así que esas palabras pasan al propio h2.
+describe('@s33/@s34 de rediseno_visual: el titular de la reserva integra «Reserva de cita», sin antetítulo', () => {
+  it('el h2 dice exactamente «Reserva de cita: cuéntanos qué necesita tu mascota» y abre la columna de texto', () => {
+    const { container } = renderizarReservaChat()
+
+    const informacion = container.querySelector('[data-reserva-informacion]') as HTMLElement
+    const titular = within(informacion).getByRole('heading', { level: 2 })
+    expect(titular.textContent).toBe('Reserva de cita: cuéntanos qué necesita tu mascota')
+    expect(informacion.firstElementChild).toBe(titular)
+    expect(within(informacion).queryByText('Reserva de cita')).toBeNull()
+  })
+
+  it('la hoja de estilos ya no declara el cintillo ni incluye el mixin "eyebrow"', () => {
+    expect(TEXTO_RESERVA_CHAT_SCSS).not.toMatch(/\.eyebrow\s*\{/)
+    expect(TEXTO_RESERVA_CHAT_SCSS).not.toContain('@include eyebrow')
+  })
+})
+
 describe('@s1 de fidelidad_reserva: información y chat como dos columnas equilibradas', () => {
   it('el bloque informativo precede a la tarjeta del chat como hermanos directos de la rejilla', () => {
     renderizarReservaChat()

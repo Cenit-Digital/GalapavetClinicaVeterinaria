@@ -2,11 +2,18 @@ Feature: Fidelidad visual de las preguntas frecuentes
   Como visitante quiero encontrar las preguntas en una columna tranquila y
   centrada para poder abrir una respuesta sin perder el comportamiento accesible del acordeón.
 
+  # ENMIENDA del 03/12/2026 (#31; decisión de Pablo: opción A, «corregir ya»).
+  # Impeccable 4.10.0 marca como antetítulo (`kicker-above-heading`) todo rótulo
+  # corto en versalitas que va solo justo encima de un titular. Se quita; sus
+  # palabras pasan al titular solo si aportan algo que el titular no dice.
+  # El cintillo «FAQ» solo repetía en siglas el titular «Preguntas frecuentes».
+  # CLÁUSULA LITERAL RETIRADA:
+  #     Then el cintillo y el titular están centrados
   @s1
   Scenario: La cabecera y la lista de FAQ están realmente centradas en escritorio
     Given la portada renderizada a 1440 píxeles de ancho
     When se mide la sección de preguntas frecuentes
-    Then el cintillo y el titular están centrados
+    Then el titular, sin ningún rótulo corto encima, está centrado
     And la lista de preguntas mide como máximo 860 píxeles
     And los márgenes izquierdo y derecho de la lista difieren como máximo en 1 píxel
 

@@ -2,11 +2,17 @@ Feature: Fidelidad visual de la galería
   Como visitante quiero recorrer la galería mediante tarjetas y controles
   claros para que las imágenes demostrativas no parezcan contenido roto ni material propio de la clínica.
 
+  # ENMIENDA del 03/12/2026 (#31; decisión de Pablo: opción A, «corregir ya»).
+  # Impeccable 4.10.0 marca como antetítulo (`kicker-above-heading`) todo rótulo
+  # corto en versalitas que va solo justo encima de un titular. Se quita; sus
+  # palabras pasan al titular solo si aportan algo que el titular no dice.
+  # El cintillo «Galería» repetía el titular. CLÁUSULA LITERAL RETIRADA:
+  #     Then existe el cintillo "Galería" y un titular "Galería"
   @s1
   Scenario: La galería tiene una cabecera con aviso demostrativo y controles a la derecha
     Given la portada renderizada a 1440 píxeles de ancho
     When se visualiza la sección de galería
-    Then existe el cintillo "Galería" y un titular "Galería"
+    Then existe un titular "Galería", sin ningún rótulo corto encima
     And el aviso de demostración actual se conserva completo
     And los botones de foto anterior y siguiente están a la derecha de la cabecera
     And cada uno de los dos botones es circular y mide 48 por 48 píxeles con una tolerancia de 1 píxel

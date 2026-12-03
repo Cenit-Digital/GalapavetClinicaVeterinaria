@@ -2,11 +2,18 @@ Feature: Fidelidad visual del equipo
   Como visitante quiero conocer al equipo mediante tarjetas proporcionadas y
   honestas para que la forma del diseño no sustituya datos que la clínica no publica.
 
+  # ENMIENDA del 03/12/2026 (#31; decisión de Pablo: opción A, «corregir ya»).
+  # Impeccable 4.10.0 marca como antetítulo (`kicker-above-heading`) todo rótulo
+  # corto en versalitas que va solo justo encima de un titular. Se quita; sus
+  # palabras pasan al titular solo si aportan algo que el titular no dice.
+  # El cintillo «Equipo» repetía la palabra del titular «Nuestro equipo».
+  # CLÁUSULA LITERAL RETIRADA:
+  #     Then el cintillo, el titular y su párrafo están centrados
   @s1
   Scenario: La cabecera del equipo está centrada y deriva cualquier recuento de la fuente real
     Given la portada renderizada a 1440 píxeles de ancho
     When se visualiza la sección del equipo
-    Then el cintillo, el titular y su párrafo están centrados
+    Then el titular, sin ningún rótulo corto encima, y su párrafo están centrados
     And todo recuento mostrado coincide con el número real de miembros publicados
     And el texto no afirma que haya seis profesionales, colegiaciones ni especialidades no publicadas
 

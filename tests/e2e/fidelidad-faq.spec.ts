@@ -33,20 +33,23 @@ async function cargarFaq(page: Page, ancho: number): Promise<Locator> {
 }
 
 test.describe('@s1 de fidelidad_faq: cabecera y lista centradas', () => {
-  test('a 1440px el cintillo y el título se centran y la lista ocupa como máximo 860px con márgenes iguales', async ({ page }) => {
+  // ENMIENDA del 03/12/2026 (#31): sin el cintillo «FAQ» (antetítulo para
+  // Impeccable 4.10.0); la cabecera abre con el título.
+  test('a 1440px el título, sin antetítulo, se centra y la lista ocupa como máximo 860px con márgenes iguales', async ({ page }) => {
     const seccion = await cargarFaq(page, ANCHO_ESCRITORIO_PX)
     const cabecera = seccion.locator('[data-faq-cabecera]')
     const lista = seccion.locator('[data-faq-lista]')
     const cajaSeccion = await cajaDe(seccion)
     const cajaLista = await cajaDe(lista)
 
-    await expect(cabecera.getByText('FAQ')).toHaveText('FAQ')
+    await expect(cabecera.getByText('FAQ', { exact: true })).toHaveCount(0)
+    await expect(cabecera.locator(':scope > :first-child')).toHaveJSProperty('tagName', 'H2')
     await expect(cabecera.getByRole('heading', { level: 2 })).toHaveText('Preguntas frecuentes')
     expect(cajaLista.width).toBeLessThanOrEqual(ANCHO_MAXIMO_LISTA_PX)
     expect(Math.abs(cajaLista.x - cajaSeccion.x - (cajaSeccion.width - cajaLista.width) / 2)).toBeLessThanOrEqual(
       TOLERANCIA_PX,
     )
-    for (const elemento of [cabecera.getByText('FAQ'), cabecera.getByRole('heading', { level: 2 })]) {
+    for (const elemento of [cabecera.getByRole('heading', { level: 2 })]) {
       const centro = await elemento.evaluate((nodo) => {
         const rango = document.createRange()
         rango.selectNodeContents(nodo)

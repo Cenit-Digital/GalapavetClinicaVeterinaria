@@ -3,10 +3,6 @@ import { SUBPATH_DE_PRODUCCION } from './rutas'
 
 const ANCHO_ESCRITORIO_PX = 1440
 const TOLERANCIA_PX = 1
-// Literal a mano (doble anclaje, no importado de `src/`): el mixin `eyebrow`
-// pinta el cintillo a `paso-tipografico(-1)` = 16 px × 0,8. El judge de la
-// ronda 1 lo midió a 20 px porque un selector local pisaba al mixin.
-const TAMANO_DEL_CINTILLO = '12.8px'
 // Líneas de detalle esperadas, tarjeta a tarjeta, derivadas del `bloque` que
 // publica `src/data/campanas.ts` (retipeadas aquí a propósito: el spec no
 // importa de `src/`). Ni precio, ni porcentaje, ni vigencia.
@@ -34,14 +30,6 @@ async function colorDelToken(page: Page, token: string): Promise<string> {
   }, token)
 }
 
-/** Tamaño y color de texto tal y como los pinta el navegador. */
-async function tipografiaPintada(elemento: Locator): Promise<{ tamano: string; color: string }> {
-  return elemento.evaluate((nodo) => {
-    const computado = getComputedStyle(nodo)
-    return { tamano: computado.fontSize, color: computado.color }
-  })
-}
-
 test.describe('@s1 de fidelidad_campanas: composición de dos columnas', () => {
   test('a 1440px la presentación y la rejilla comparten fila, con las tarjetas a la derecha', async ({ page }) => {
     const seccion = await cargarCampanas(page, ANCHO_ESCRITORIO_PX)
@@ -57,13 +45,15 @@ test.describe('@s1 de fidelidad_campanas: composición de dos columnas', () => {
     expect((derecha?.x ?? 0)).toBeGreaterThan((izquierda?.x ?? 0) + (izquierda?.width ?? 0))
   })
 
-  test('el cintillo abre la presentación con el tamaño y la tinta de acento del mixin eyebrow: ningún selector lo pisa', async ({ page }) => {
+  // ENMIENDA del 03/12/2026 (#31): la presentación ya no abre con el cintillo
+  // «Prevención», que Impeccable 4.10.0 marcaba como antetítulo
+  // (`kicker-above-heading`); el h2 «Campañas de prevención» ya lleva la palabra.
+  test('la presentación abre con el titular, sin antetítulo', async ({ page }) => {
     const seccion = await cargarCampanas(page, ANCHO_ESCRITORIO_PX)
-    const cintillo = seccion.locator('[data-campanas-presentacion] > [data-campanas-cintillo]:first-child')
-    await expect(cintillo).toHaveText('Prevención')
-    const [pintado, acentoTinta] = await Promise.all([tipografiaPintada(cintillo), colorDelToken(page, '--color-acento-tinta')])
-    expect(pintado.tamano).toBe(TAMANO_DEL_CINTILLO)
-    expect(pintado.color).toBe(acentoTinta)
+    const primero = seccion.locator('[data-campanas-presentacion] > :first-child')
+    await expect(primero).toHaveJSProperty('tagName', 'H2')
+    await expect(primero).toHaveText('Campañas de prevención')
+    await expect(seccion.getByText('Prevención', { exact: true })).toHaveCount(0)
   })
 })
 

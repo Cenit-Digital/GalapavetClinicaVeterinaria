@@ -470,29 +470,26 @@ describe('@s35 la galería es un carrusel con anclaje de desplazamiento y contro
 // `features/fidelidad_galeria.feature` (33): la anatomía de la sección.
 // ---------------------------------------------------------------------------
 
-/** Rótulo del cintillo tecleado a mano — nunca importado de `Galeria.tsx`. */
-const ROTULO_CINTILLO = 'Galería'
-
 /** Si `despues` va detrás de `antes` en el orden del documento. */
 function vaDespues(antes: Element, despues: Element): boolean {
   return (antes.compareDocumentPosition(despues) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
 }
 
-describe('@s1 de fidelidad_galeria: la cabecera abre con cintillo y titular "Galería"', () => {
-  it('hay un <p> "Galería" que precede al <h2> "Galería", no es encabezado, y el titular no atribuye las fotos a la clínica', () => {
+// ENMIENDA del 03/12/2026 (#31, decisión de Pablo; `rediseno_visual` @s33 y
+// `fidelidad_galeria` @s1): sin el cintillo «Galería», que repetía el titular y
+// que Impeccable 4.10.0 marcaba como antetítulo (`kicker-above-heading`).
+describe('@s1 de fidelidad_galeria: la cabecera abre con el titular "Galería", sin antetítulo', () => {
+  it('el bloque de texto abre con el <h2> "Galería", no queda ningún <p> "Galería" y el titular no atribuye las fotos a la clínica', () => {
     renderizarGaleria({ catalogo: CATALOGO_DOS_ENTRADAS })
 
     const seccion = screen.getByRole('region', { name: /Galería/ })
     const titular = within(seccion).getByRole('heading', { level: 2, name: 'Galería' })
-    const cintillo = within(seccion)
-      .getAllByText(ROTULO_CINTILLO)
-      .find((elemento) => elemento.tagName === 'P')
-    if (cintillo === undefined) {
-      throw new Error('No hay ningún <p> con el rótulo del cintillo')
-    }
 
-    // "FOLLOWING" visto desde el cintillo: el titular va DESPUÉS en el documento.
-    expect(cintillo.compareDocumentPosition(titular) === Node.DOCUMENT_POSITION_FOLLOWING).toBe(true)
+    expect(titular.parentElement?.firstElementChild).toBe(titular)
+    const textosGaleria = within(seccion).getAllByText('Galería')
+    expect(textosGaleria).toHaveLength(1)
+    expect(textosGaleria[0]).toBe(titular)
+    expect(seccion.querySelector('[data-galeria-cintillo]')).toBeNull()
     expect(within(seccion).getAllByRole('heading')).toHaveLength(1)
     expect(titular.textContent).not.toMatch(/peludos|pacientes/i)
   })
@@ -520,15 +517,14 @@ describe('@s1 de fidelidad_galeria: la cabecera abre con cintillo y titular "Gal
     expect(cabecera?.contains(pista)).toBe(false)
   })
 
-  it('el SCSS acota la cabecera al ancho compartido, con los controles a la derecha, y el cintillo usa el mixin sin color propio', () => {
+  it('el SCSS acota la cabecera al ancho compartido, con los controles a la derecha, y ya no declara el cintillo', () => {
     const bloqueCabecera = quitarComentariosScss(extraerBloqueDeRegla(TEXTO_REAL_DEL_MODULO_SCSS, '.cabecera'))
     expect(bloqueCabecera).toMatch(/max-width:\s*\$ancho-maximo-contenedor/)
     expect(bloqueCabecera).toMatch(/justify-content:\s*space-between/)
     expect(bloqueCabecera).toMatch(/align-items:\s*flex-end/)
 
-    const bloqueEyebrow = quitarComentariosScss(extraerBloqueDeRegla(TEXTO_REAL_DEL_MODULO_SCSS, '.eyebrow'))
-    expect(bloqueEyebrow).toContain('@include eyebrow;')
-    expect(bloqueEyebrow).not.toMatch(/(?<![a-z-])color\s*:/)
+    expect(TEXTO_REAL_DEL_MODULO_SCSS).not.toMatch(/\.eyebrow\s*\{/)
+    expect(TEXTO_REAL_DEL_MODULO_SCSS).not.toContain('@include eyebrow')
   })
 
   it('el SCSS hace circulares de 48px los dos controles: lado $altura-control-media, radio $radio-circulo, superficie y borde de control', () => {

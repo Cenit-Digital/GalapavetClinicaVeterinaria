@@ -366,63 +366,35 @@ describe('@s19 el ritmo vertical de la sección es fluido y es el menor de la po
   })
 })
 
-describe('@s33 la sección abre con su cintillo en versalitas, delante del h2', () => {
-  const ETIQUETA_CINTILLO = 'Prevención'
-
-  it('el cintillo existe, precede al h2 y no es un encabezado', () => {
+// `rediseno_visual` @s33, ENMENDADO el 03/12/2026 (#31, decisión de Pablo): la
+// sección ya no abre con el cintillo «Prevención». Impeccable 4.10.0 lo marcaba
+// como antetítulo (`kicker-above-heading`) y el h2 «Campañas de prevención» ya
+// lleva esa palabra, así que se quita sin tocar el titular.
+describe('@s33 la sección abre con su titular, sin antetítulo', () => {
+  it('la columna de presentación abre con el h2 y ya no hay ningún «Prevención» suelto', () => {
     renderizarCampanasPortada()
 
     const region = screen.getByRole('region', { name: 'Campañas de prevención' })
     const encabezado = screen.getByRole('heading', { level: 2, name: 'Campañas de prevención' })
-    const cintillo = within(region).getByText(ETIQUETA_CINTILLO)
-
-    // No es un encabezado de ningún nivel: no debe romper la jerarquía.
-    expect(screen.queryByRole('heading', { name: ETIQUETA_CINTILLO })).toBeNull()
-
-    // Precede al h2 en el DOM: "abre" la sección.
-    // eslint-disable-next-line no-bitwise -- API estándar de DOM (`Node.compareDocumentPosition`).
-    expect(cintillo.compareDocumentPosition(encabezado) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    // Enmienda escrita en `progress/fidelidad/enmiendas_fidelidad_campanas.md`:
-    // la aserción heredada de `rediseno_visual` @s33 era
-    // `expect(region.firstElementChild).toBe(cintillo)`. Con la anatomía de
-    // dos columnas de `fidelidad_campanas` @s1, el primer hijo de la región es
-    // la columna de presentación (`[data-campanas-presentacion]`) y el
-    // cintillo abre ESA columna; el escenario («cada sección abre con su
-    // cintillo por delante del h2») se sigue cumpliendo tal cual. Precedente:
-    // `ReservaChat` (@s34) envuelve su columna en `> div:first-child`.
+    // Con la anatomía de dos columnas de `fidelidad_campanas` @s1, el primer
+    // hijo de la región es la columna de presentación, y el h2 abre ESA columna.
     const presentacion = region.querySelector('[data-campanas-presentacion]')
     expect(presentacion).not.toBeNull()
     expect(region.firstElementChild).toBe(presentacion)
-    expect(presentacion?.firstElementChild).toBe(cintillo)
+    expect(presentacion?.firstElementChild).toBe(encabezado)
+    expect(within(region).queryByText('Prevención')).toBeNull()
+    expect(region.querySelector('[data-campanas-cintillo]')).toBeNull()
   })
 
-  it('".eyebrow" usa el mixin compartido, sin reescribir su color, versalitas ni espaciado entre letras', () => {
+  it('la hoja de estilos ya no declara el cintillo ni incluye el mixin "eyebrow"', () => {
     expect(TEXTO_DE_ESTILOS_PROPIOS.length).toBeGreaterThan(0)
-
-    const bloqueDelCintillo = /\.eyebrow\s*\{([^}]*)\}/.exec(TEXTO_DE_ESTILOS_PROPIOS)
-    expect(bloqueDelCintillo).not.toBeNull()
-    const declaraciones = bloqueDelCintillo?.[1] ?? ''
-
-    // El mixin `eyebrow` (`_api.scss:324-332`) ya fija
-    // `text-transform: uppercase`, `letter-spacing: 0.12em` y
-    // `color: var(--color-acento-tinta)` — el rol correcto aquí, porque el
-    // fondo de esta sección es un token del sistema (`--color-fondo-alterno`,
-    // la banda que `Landing` da a campañas desde `fidelidad_lienzo`), no una
-    // fotografía. Ningún override local: si lo hubiera, dejaría de ser la
-    // tinta de acento que exige @s33 para las secciones de fondo de token.
-    // El judge de la ronda 1 midió el cintillo a 20 px y en `--color-texto-suave`:
-    // no por un override aquí, sino por el selector `.presentacion > p`
-    // (0,1,1) que pisaba a `.eyebrow` (0,1,0); lo prohíbe el test de estilos
-    // de la presentación y lo mide por valor `tests/e2e/fidelidad-campanas.spec.ts`.
-    expect(declaraciones).toContain('@include eyebrow;')
-    expect(declaraciones).not.toContain('color:')
-    expect(declaraciones).not.toContain('text-transform:')
-    expect(declaraciones).not.toContain('letter-spacing:')
+    expect(TEXTO_DE_ESTILOS_PROPIOS).not.toMatch(/\.eyebrow\s*\{/)
+    expect(TEXTO_DE_ESTILOS_PROPIOS).not.toContain('@include eyebrow')
   })
 })
 
 describe('@s1 y @s3 de fidelidad_campanas: estilos de la presentación', () => {
-  it('separa el aviso del cintillo, conserva el mixin compartido y no deja que un selector genérico lo pise', () => {
+  it('el aviso lleva su propio bloque de estilos y ningún selector genérico de la presentación lo pisa', () => {
     const bloqueDelAviso = /\.aviso\s*\{([^}]*)\}/.exec(TEXTO_DE_ESTILOS_PROPIOS)
     expect(bloqueDelAviso).not.toBeNull()
     const declaraciones = bloqueDelAviso?.[1] ?? ''

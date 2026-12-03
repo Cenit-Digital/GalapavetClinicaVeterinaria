@@ -76,7 +76,6 @@ export function Faq({
   return (
     <section aria-label="Preguntas frecuentes" className={styles.faq} data-contenedor-principal>
       <div className={styles.cabecera} data-faq-cabecera>
-        <p className={styles.eyebrow}>FAQ</p>
         <h2>Preguntas frecuentes</h2>
       </div>
       <div className={styles.lista} data-faq-lista>

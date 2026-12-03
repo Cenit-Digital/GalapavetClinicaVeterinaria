@@ -7,8 +7,9 @@
 //
 // Anatomía del prototipo (`progress/fidelidad/delta_reserva.md`), portada por
 // escala — nunca un número copiado: dos columnas centradas entre sí, columna
-// de texto con cintillo/titular/párrafo, fila de dos píldoras y lista con
-// marcas; tarjeta de chat alta con tres bandas (cabecera, historial, pie).
+// de texto con titular/párrafo (el cintillo se retiró en #31: su texto vive ya
+// en el titular), fila de dos píldoras y lista con marcas; tarjeta de chat alta
+// con tres bandas (cabecera, historial, pie).
 .reservaChat {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
@@ -18,11 +19,6 @@
 
 // Columna de texto (VLS:256-259). El titular hereda familia, peso, tracking e
 // interlineado de `global.scss`; aquí solo su paso y su margen.
-.informacion .eyebrow {
-  @include eyebrow;
-  margin-block-end: espaciado(12);
-}
-
 .informacion h2 {
   margin: 0;
   color: var(--color-tinta);
