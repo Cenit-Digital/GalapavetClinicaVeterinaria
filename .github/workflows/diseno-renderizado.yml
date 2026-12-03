@@ -1,0 +1,80 @@
+name: Diseño renderizado (Impeccable)
+
+# Puerta de diseño sobre las PÁGINAS SERVIDAS (docs/impeccable.md, «La puerta de la CI»): construye la web como la
+# publica Pages (`pnpm build`, base /GalapavetClinicaVeterinaria/), la sirve con `vite preview` en 127.0.0.1:4391 y
+# ejecuta `node .harness/impeccable-gate.mjs --rendered <url>`, que recorre `ui.routes` de harness.config.json en
+# escritorio (1280x800) y en móvil (390x844) y exige 0 hallazgos y 0 avisos. Las reglas de página (contraste, tamaños,
+# jerarquía…) solo corren aquí; el workflow «Diseño (Impeccable)» de la plantilla mira el código.
+#
+# El repo es público y su CI corre en los runners de GitHub (como harness-ci.yml), sin gemelo en los propios. La imagen
+# oficial de Playwright va por digest, con la misma versión que `playwright` en package.json (1.62.1): su Chromium es el
+# navegador de la puerta, que lo envuelve con --no-sandbox. HOME escribible bajo /__w, porque el motor del detector se
+# descarga en ~/.impeccable/bin/ y npx guarda el paquete en ~/.npm.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diseno-renderizado-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NO_COLOR: "1"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  renderizado:
+    name: Diseño renderizado (Impeccable)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: mcr.microsoft.com/playwright:v1.62.1-noble@sha256:dcc5531e97840b9b5e794f2814476b21571c5124a3fca2267d73041f56e7580e
+    env:
+      HOME: /__w/_temp/home
+    steps:
+      - name: HOME escribible
+        run: mkdir -p "$HOME"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          package-manager-cache: false # sin caché automático: falla con "packageManager: pnpm" (ver pr-body.yml)
+      - run: pnpm install --frozen-lockfile
+      - name: Construir dist/ como Pages
+        run: pnpm build
+      - name: Detector de diseño sobre ui.routes servidas
+        run: |
+          set -euo pipefail
+          # El binario de vite directamente (no `pnpm preview`): así el trap mata el propio servidor.
+          ./node_modules/.bin/vite preview --base=/GalapavetClinicaVeterinaria/ --host 127.0.0.1 --port 4391 --strictPort \
+            > "$RUNNER_TEMP/preview.log" 2>&1 &
+          servidor=$!
+          trap 'kill "$servidor" 2>/dev/null || true' EXIT
+          # shellcheck disable=SC2016 # Las interpolaciones pertenecen a JavaScript.
+          if ! node -e '
+            const url = process.argv[1];
+            const fin = Date.now() + 60000;
+            (async () => {
+              while (Date.now() < fin) {
+                try { if ((await fetch(url)).ok) return; } catch {}
+                await new Promise((r) => setTimeout(r, 500));
+              }
+              console.error(`::error::vite preview no sirvió ${url}`);
+              process.exit(1);
+            })();' http://127.0.0.1:4391/GalapavetClinicaVeterinaria/; then
+            cat "$RUNNER_TEMP/preview.log"
+            exit 1
+          fi
+          node .harness/impeccable-gate.mjs --rendered http://127.0.0.1:4391/GalapavetClinicaVeterinaria
