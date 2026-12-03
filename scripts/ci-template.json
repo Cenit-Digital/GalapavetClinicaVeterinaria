@@ -1,16 +1,14 @@
 {
   "repository": "https://github.com/Cenit-Digital/TemplateSSDUncleBob.git",
-  "ref": "v0.7.0",
-  "commit": "281473726c51607b7179428a22739b179e4753d8",
+  "ref": "v0.8.2",
+  "commit": "a186434c68cd82fc855cf87852b1cc1dc1d465e0",
   "files": {
-    ".harness/ci-scope.mjs": "7217f790bfebe88990780de37bca27ec04dc10905cefccb5c59594c084d3d287",
-    ".harness/ci-report.mjs": "d0618c63a08f4900a8bcd55f2947662d1863157a9313ca4413a83b9bc2c684b5",
-    ".harness/ci-map.schema.json": "ee02ab57283e34f37290c0883f8a0890cf0aaef34f2ab85d67e2acc33ca828aa",
+    ".harness/ci-scope.mjs": "a4e59d0cc75e9d1b18d6fa8811bf995e90323146d194ffbf8b60c97b850cb0b8",
+    ".harness/ci-report.mjs": "daa2d29d4643ccf906d7aec134da4a5d5cc5a0c864df1f2ab4fa1d142e7d4e7e",
+    ".harness/ci-map.schema.json": "6e1bac3d5da6950259839e98a1f494de8897b388c8ace4bc829d590fe0c72b1b",
     ".harness/examples/ci-map.json": "8996457c825528b5d7dee4174d2a040d84057ed2b27ea53e7e5d65552750347d",
     ".harness/examples/ci-selective.yml": "d0bc71e98b2093a5042331468ae2b24e5e96919e3e8940214359dca766ee7914",
-    "docs/ci-selectiva.md": "e6f3a5b8e410e9274921dd71a51e44309a79e751a5fa943868c952ba94f0bb7b"
+    "docs/ci-selectiva.md": "23e09795e088f8a54f651b8f8dfe4b65b6096ea8b0dc97067538cd7c5d7caa1b"
   },
-  "fileCommits": {
-    ".harness/ci-report.mjs": "2d984d8e512bd57f8c7ec8579613d5b03710f8ab"
-  }
+  "fileCommits": {}
 }
