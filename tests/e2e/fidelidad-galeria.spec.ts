@@ -54,12 +54,14 @@ async function colorResuelto(page: Page, token: string): Promise<string> {
 }
 
 test.describe('@s1 de fidelidad_galeria: cabecera con aviso y controles a la derecha', () => {
-  test('a 1440px hay cintillo y titular "Galería", el aviso íntegro y dos botones circulares de 48px a la derecha de la cabecera', async ({ page }) => {
+  // ENMIENDA del 03/12/2026 (#31): sin el cintillo «Galería», que repetía el
+  // titular y que Impeccable 4.10.0 marcaba como antetítulo.
+  test('a 1440px hay titular "Galería" sin antetítulo, el aviso íntegro y dos botones circulares de 48px a la derecha de la cabecera', async ({ page }) => {
     const seccion = await cargarGaleria(page, ANCHO_ESCRITORIO_PX)
     const cabecera = seccion.locator('[data-galeria-cabecera]')
     const titular = cabecera.getByRole('heading', { level: 2 })
 
-    await expect(cabecera.locator('[data-galeria-cintillo]')).toHaveText('Galería')
+    await expect(cabecera.getByText('Galería', { exact: true })).toHaveCount(1)
     await expect(titular).toHaveText('Galería')
     await expect(seccion.locator('#galeria-aviso-demostracion')).toHaveText(AVISO_DEMOSTRACION)
     await expect(seccion).toHaveAttribute('aria-describedby', 'galeria-aviso-demostracion')

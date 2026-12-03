@@ -35,11 +35,20 @@ Feature: Fidelidad visual del contacto
   # de los reclamos prohibidos en esta sección: `informacion_contacto` @s6 los
   # comprueba en jsdom, sobre el panel renderizado aislado. Reubicarla aquí es
   # lo que evita que el saldo neto de E1 sea menos cobertura de la que había.
+  #
+  # ENMIENDA del 03/12/2026 (#31; decisión de Pablo: opción A, «corregir ya»).
+  # Impeccable 4.10.0 marca como antetítulo (`kicker-above-heading`) todo rótulo
+  # corto en versalitas que va solo justo encima de un titular. Se quita; sus
+  # palabras pasan al titular solo si aportan algo que el titular no dice.
+  # «Contacto» no pasa al titular: el párrafo ya dice qué hay en la sección y
+  # `ensamblaje_landing` @s6 prohíbe un encabezado llamado «Contacto». CLÁUSULA
+  # LITERAL RETIRADA:
+  #     Then aparece un cintillo "Contacto", un titular y un párrafo sin promesas no publicadas
   @s1
   Scenario: La sección de contacto muestra cabecera y dos columnas en escritorio
     Given la portada renderizada a 1440 píxeles de ancho
     When se mide la sección de contacto
-    Then aparece un cintillo "Contacto", un titular y un párrafo sin promesas no publicadas
+    Then aparece un titular, sin ningún rótulo corto encima, y un párrafo sin promesas no publicadas
     And la tarjeta del formulario y la columna de información comparten una fila
     And ambas columnas se alinean por su borde superior con una tolerancia de 1 píxel
     And el texto de la sección no anuncia "24 h", ni "24h", ni "24 horas", ni "todos los días", ni "siempre hay alguien de guardia"

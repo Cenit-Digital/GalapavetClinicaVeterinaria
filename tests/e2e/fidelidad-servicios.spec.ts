@@ -11,9 +11,12 @@ async function cargarServicios(page: Page, ancho: number): Promise<Locator> {
 }
 
 test.describe('@s1 de fidelidad_servicios: jerarquía y catálogo real', () => {
-  test('a 1440px muestra el cintillo, titular bicolor con localidad y texto que deriva el recuento publicado', async ({ page }) => {
+  // ENMIENDA del 03/12/2026 (#31): sin el cintillo «Lo que hacemos» (antetítulo
+  // para Impeccable 4.10.0); la cabecera abre con el titular.
+  test('a 1440px la cabecera abre con el titular bicolor con localidad, sin antetítulo, y el texto deriva el recuento publicado', async ({ page }) => {
     const seccion = await cargarServicios(page, ANCHO_ESCRITORIO_PX)
-    await expect(seccion.locator('[data-servicios-cintillo]')).toHaveText('Lo que hacemos')
+    await expect(seccion.locator('[data-servicios-cabecera] > :first-child')).toHaveJSProperty('tagName', 'H2')
+    await expect(seccion.getByText('Lo que hacemos')).toHaveCount(0)
     // Texto EXACTO (Decisión 65), no `toContainText`: con la aserción laxa
     // sobrevivió el copy del prototipo «de principio a fin» dentro del <em>
     // (reparación del 03/09/2026, oleada B).

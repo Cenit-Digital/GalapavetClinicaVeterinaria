@@ -24,16 +24,17 @@ const INTRODUCCION_DE_CONTACTO =
   'Aquí tienes la dirección, los teléfonos y el horario de la clínica, y un formulario para escribirnos.'
 
 /**
- * Cabecera de la sección de contacto: cintillo (un `<p>`, nunca un
- * encabezado ni un landmark llamado «Contacto», `ensamblaje_landing` @s6),
- * titular derivado de la localidad real y párrafo neutro. Vive en este
- * fichero, no en un módulo nuevo, para no ampliar el inventario de módulos
- * con estilos (`inventarioModulos.ts`).
+ * Cabecera de la sección de contacto: titular derivado de la localidad real y
+ * párrafo neutro. Sin el cintillo «Contacto» desde #31 (03/12/2026,
+ * `rediseno_visual` @s33 enmendado): Impeccable 4.10.0 lo marcaba como
+ * antetítulo y el párrafo ya dice qué hay en la sección. Tampoco pasa al
+ * titular: `ensamblaje_landing` @s6 prohíbe un encabezado llamado «Contacto».
+ * Vive en este fichero, no en un módulo nuevo, para no ampliar el inventario
+ * de módulos con estilos (`inventarioModulos.ts`).
  */
 export function CabeceraDeContacto(): React.JSX.Element {
   return (
     <div className={styles.cabecera} data-contacto-cabecera>
-      <p className={styles.cintillo}>Contacto</p>
       <h2>{titularDeContacto(datosNegocio.direccion.localidad)}</h2>
       <p>{INTRODUCCION_DE_CONTACTO}</p>
     </div>

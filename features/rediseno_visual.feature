@@ -988,25 +988,60 @@ Feature: Rediseño visual: el sitio se parece al diseño aprobado, con los datos
   # son de jsdom y de otras secciones). Se crea en `tests/e2e/fidelidad-hero.spec.ts`,
   # en navegador real. `Equipo.test.tsx` y `Servicios.test.tsx` solo necesitan que se
   # corrijan los comentarios que mencionan la excepción de la Enmienda 2 del Hero.
+  # ---------------------------------------------------------------------------
+  # @s33 REESCRITO el 03/12/2026 (#31; decisión de Pablo: opción A, «corregir ya»).
+  #
+  # QUÉ SE MIDIÓ. La plantilla del arnés v0.8.2 exige 0 hallazgos de Impeccable
+  # 4.10.0 en las páginas servidas. En la portada y en las cabeceras de Campañas y
+  # Tienda daba 16 `kicker-above-heading` y 2 `hero-eyebrow-chip`: los nueve
+  # cintillos que este escenario exigía («Lo que hacemos», «Prevención», «Equipo»,
+  # «Reserva de cita», «Galería», «Contacto», «FAQ», «Campañas» y «Catálogo»). La
+  # regla prohíbe cualquier rótulo corto en versalitas que vaya solo justo encima de
+  # un titular, repetido o no.
+  #
+  # QUÉ DECIDE EL HUMANO: quitar el antetítulo como elemento suelto y, si aporta
+  # información, integrarla en el propio titular, sin textos nuevos. Solo «Reserva
+  # de cita» aporta algo que su titular no decía, y pasa a él (@s34). El mixin
+  # `eyebrow` se queda para lo que no es antetítulo: los rótulos de los bloques de
+  # contacto (@s36) y la categoría de las tarjetas del blog y de la tienda.
+  #
+  # CLÁUSULAS LITERALES RETIRADAS (título incluido):
+  #     Scenario: Cada sección de la portada con fondo de color abre con su cintillo en versalitas, y la bienvenida no lleva ninguno
+  #     When se recorren las secciones con titular propio
+  #     Then cada una de las que pintan su fondo con un rol de color del sistema lleva por delante un rótulo corto en mayúsculas con espaciado entre letras
+  #     And las secciones se reparten en dos grupos por un criterio medible: las que pintan su fondo con un rol de color del sistema y la que lo pinta con la fotografía a sangre de @s29
+  #     And en toda sección cuyo fondo es un rol de color del sistema ese rótulo usa el color de acento tinta de la variante activa
+  #     And el rótulo no es un encabezado, para no romper la jerarquía de niveles
+  #     And el recuento de secciones con fondo de token efectivamente comprobadas es mayor que 0, y el de secciones sobre fotografía es exactamente 1
+  # SE CONSERVA: la ausencia medida de rótulos en mayúsculas dentro de la bienvenida.
+  #
+  # PUERTA QUE MUERDE: vuelve un cintillo encima de cualquier titular de sección o de
+  # página: `tests/e2e/fidelidad-hero.spec.ts` lo encuentra en el recorrido de las
+  # seis rutas del inventario, y la puerta renderizada de Impeccable
+  # (`diseno-renderizado.yml`) lo marca en las cuatro de `ui.routes`.
+  # ---------------------------------------------------------------------------
   @s33
-  Scenario: Cada sección de la portada con fondo de color abre con su cintillo en versalitas, y la bienvenida no lleva ninguno
-    Given la portada construida y servida
-    When se recorren las secciones con titular propio
-    Then cada una de las que pintan su fondo con un rol de color del sistema lleva por delante un rótulo corto en mayúsculas con espaciado entre letras
-    And las secciones se reparten en dos grupos por un criterio medible: las que pintan su fondo con un rol de color del sistema y la que lo pinta con la fotografía a sangre de @s29
-    And en toda sección cuyo fondo es un rol de color del sistema ese rótulo usa el color de acento tinta de la variante activa
+  Scenario: Ningún titular de sección ni de página lleva un antetítulo, y la bienvenida no lleva ningún rótulo corto en mayúsculas
+    Given la portada y las subpáginas construidas y servidas
+    When se recorren los titulares de nivel 1 y 2 de cada ruta que no son el título de una tarjeta
+    Then ninguno tiene inmediatamente delante un rótulo corto en mayúsculas con espaciado entre letras
     And la sección de bienvenida no lleva ningún rótulo corto en mayúsculas: el recuento de elementos con "text-transform: uppercase" y espaciado entre letras positivo dentro de ella es exactamente 0
-    And el rótulo no es un encabezado, para no romper la jerarquía de niveles
-    And el recuento de secciones con fondo de token efectivamente comprobadas es mayor que 0, y el de secciones sobre fotografía es exactamente 1
+    And el recuento de titulares efectivamente comprobados es mayor que 0 en cada ruta
 
   # ENMENDADO el 03/09/2026 con `fidelidad_reserva` (32): «lista de ventajas» pedía, leída al pie
   # de la letra, inventar promesas que reserva_chat @s19 prohíbe; los ítems son los tramos de
   # horario reales. Antes/después literal en progress/fidelidad/enmiendas_fidelidad_reserva.md.
+  #
+  # ENMENDADO el 03/12/2026 (#31, con @s33): sin cintillo. Ni el titular «Cuéntanos qué
+  # necesita tu mascota» ni su párrafo decían que la sección es para pedir cita, así que
+  # las palabras del cintillo pasan al titular: «Reserva de cita: cuéntanos qué necesita tu
+  # mascota». CLÁUSULA LITERAL RETIRADA:
+  #     Then a la izquierda hay un texto con su cintillo, su titular y una lista con marcas de verificación cuyos ítems son los tramos de horario reales que fija reserva_chat @s19
   @s34
   Scenario: La reserva por chat se presenta en dos columnas, con la cabecera de conversación del diseño
     Given la portada construida y servida, en una ventana más ancha que el punto de corte
     When se inspecciona la sección de reserva
-    Then a la izquierda hay un texto con su cintillo, su titular y una lista con marcas de verificación cuyos ítems son los tramos de horario reales que fija reserva_chat @s19
+    Then a la izquierda hay un texto con su titular, que nombra la reserva de cita sin ningún rótulo corto encima, y una lista con marcas de verificación cuyos ítems son los tramos de horario reales que fija reserva_chat @s19
     And a la derecha hay un panel de conversación con esquina redondeada y sombra
     And el panel abre con un avatar circular, el nombre comercial real y un indicador de disponibilidad
     And el aviso de que la solicitud no se envía a ningún servidor sigue presente
@@ -1060,21 +1095,30 @@ Feature: Rediseño visual: el sitio se parece al diseño aprobado, con los datos
   # E. LAS TRES SUBPÁGINAS
   # ---------------------------------------------------------------------------
 
+  # ENMENDADO el 03/12/2026 (#31, con @s33): el encabezado de página pierde el cintillo
+  # «Catálogo», que Impeccable 4.10.0 marcaba sobre el h1 (`hero-eyebrow-chip` en
+  # escritorio, `kicker-above-heading` en móvil); la sección de productos conserva su
+  # nombre accesible «Catálogo». CLÁUSULA LITERAL RETIRADA:
+  #     Then el encabezado de página lleva su cintillo y su titular con el ritmo del sistema
   @s38
   Scenario: La tienda adopta el lenguaje visual del diseño sin cambiar su catálogo
     Given la página de tienda construida y servida
     When se inspecciona la página
-    Then el encabezado de página lleva su cintillo y su titular con el ritmo del sistema
+    Then el encabezado de página lleva su titular, sin ningún rótulo corto encima, con el ritmo del sistema
     And cada tarjeta de producto usa el mismo patrón de tarjeta que la portada
     And la imagen de cada producto conserva su relación de aspecto y sus dimensiones declaradas
     And el rótulo de precio de ejemplo sigue siendo inequívoco
     And el catálogo tiene exactamente los mismos productos que antes de este rediseño
 
+  # ENMENDADO el 03/12/2026 (#31, con @s33): el encabezado de página pierde el cintillo
+  # «Campañas», que Impeccable 4.10.0 marcaba sobre el h1 y que el titular «Campañas de
+  # prevención» ya contiene. CLÁUSULA LITERAL RETIRADA:
+  #     Then el encabezado de página lleva su cintillo y su titular
   @s39
   Scenario: La página de campañas adopta el lenguaje visual sin declarar precios
     Given la página de campañas construida y servida
     When se inspecciona la página
-    Then el encabezado de página lleva su cintillo y su titular
+    Then el encabezado de página lleva su titular, sin ningún rótulo corto encima
     And cada ficha usa el patrón de tarjeta del sistema
     And ninguna ficha muestra precio, plazas ni vigencia
     And el aviso de contenido de demostración sigue presente

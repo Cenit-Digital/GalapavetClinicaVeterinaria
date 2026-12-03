@@ -9,7 +9,7 @@
 // estado final que mide la vía (a), porque @s5 y @s7 de la 48 afirman que la
 // entrada termina en el estado base.
 import { expect, test, type Locator, type Page } from 'playwright/test'
-import { SUBPATH_DE_PRODUCCION } from './rutas'
+import { RUTAS_DEL_INVENTARIO, SUBPATH_DE_PRODUCCION } from './rutas'
 
 const ANCHO_ESCRITORIO_PX = 1440
 const ANCHO_PORTATIL_PX = 1024
@@ -85,6 +85,28 @@ function contarRotulosEnMayusculas(seccion: Element): { recorridos: number; enMa
     return estilo.textTransform === 'uppercase' && Number.parseFloat(estilo.letterSpacing) > 0
   })
   return { recorridos: elementos.length, enMayusculas: enMayusculas.length }
+}
+
+/**
+ * Los antetítulos de una página: los titulares de sección o de página (`h1` y
+ * `h2` que no son el título de una tarjeta, es decir, fuera de `li`, `a` y
+ * `article`) cuyo hermano inmediatamente anterior es un rótulo en versalitas
+ * espaciadas (`text-transform: uppercase` y espaciado entre letras POSITIVO).
+ * Devuelve también cuántos titulares recorrió, para que un 0 no pase por limpio.
+ * Sin nada de fuera: Playwright serializa la función.
+ */
+function buscarAntetitulos(raiz: Element): { titulares: number; antetitulos: string[] } {
+  const titulares = [...raiz.querySelectorAll('h1, h2')].filter((titular) => titular.closest('li, a, article') === null)
+  const antetitulos = titulares.flatMap((titular) => {
+    const anterior = titular.previousElementSibling
+    if (anterior === null) {
+      return []
+    }
+    const estilo = getComputedStyle(anterior)
+    const esRotulo = estilo.textTransform === 'uppercase' && Number.parseFloat(estilo.letterSpacing) > 0
+    return esRotulo ? [`«${anterior.textContent ?? ''}» sobre «${titular.textContent ?? ''}»`] : []
+  })
+  return { titulares: titulares.length, antetitulos }
 }
 
 /**
@@ -292,7 +314,45 @@ test.describe('@s3 de fidelidad_hero: el hero se adapta a móvil sin ocultar la 
   })
 })
 
-test.describe('@s33 de rediseno_visual: la bienvenida no lleva ningún rótulo corto en mayúsculas', () => {
+// @s33 ENMENDADO el 03/12/2026 (#31, decisión de Pablo): además de la
+// bienvenida, ningún titular de sección ni de página lleva antetítulo. Lo que
+// Impeccable 4.10.0 marca como `kicker-above-heading`/`hero-eyebrow-chip` se mide
+// aquí en las seis rutas del inventario, no solo en las cuatro de `ui.routes`.
+test.describe('@s33 de rediseno_visual: ningún titular lleva antetítulo y la bienvenida ningún rótulo corto en mayúsculas', () => {
+  test('en las seis rutas del inventario, ningún h1 ni h2 de sección o de página tiene delante un rótulo en mayúsculas con espaciado entre letras', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    let titularesComprobados = 0
+    for (const { pagina, ruta } of RUTAS_DEL_INVENTARIO) {
+      await page.goto(ruta)
+      await page.evaluate(() => document.fonts.ready)
+      const { titulares, antetitulos } = await page.locator('body').evaluate(buscarAntetitulos)
+      expect(antetitulos, `${pagina}: antetítulos`).toEqual([])
+      expect(titulares, `${pagina}: titulares comprobados`).toBeGreaterThan(0)
+      titularesComprobados += titulares
+    }
+    expect(titularesComprobados).toBeGreaterThan(RUTAS_DEL_INVENTARIO.length)
+  })
+
+  test('la comprobación de antetítulos muerde: un rótulo en versalitas delante de un h2 de sección cuenta; delante del de una tarjeta o con espaciado normal, no', async ({
+    page,
+  }) => {
+    await page.setContent(`
+      <section>
+        <p style="text-transform: uppercase; letter-spacing: 0.12em">Rótulo</p>
+        <h2>Titular de sección</h2>
+        <p style="text-transform: uppercase; letter-spacing: normal">Mayúsculas sin espaciado</p>
+        <h2>Otro titular</h2>
+        <ul><li><p style="text-transform: uppercase; letter-spacing: 0.12em">Categoría</p><h2>Tarjeta</h2></li></ul>
+      </section>`)
+
+    const { titulares, antetitulos } = await page.locator('section').evaluate(buscarAntetitulos)
+
+    expect(titulares).toBe(2)
+    expect(antetitulos).toEqual(['«Rótulo» sobre «Titular de sección»'])
+  })
+
   test('dentro de la sección de bienvenida hay 0 elementos con "text-transform: uppercase" y espaciado entre letras positivo', async ({
     page,
   }) => {

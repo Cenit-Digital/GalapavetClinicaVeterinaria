@@ -53,21 +53,22 @@ function centroVertical(caja: Caja): number {
 }
 
 test.describe('@s1 de fidelidad_equipo: cabecera centrada con recuento derivado de la fuente real', () => {
-  test('a 1440px el cintillo, el titular y el párrafo se centran en el eje de la sección y el recuento es el real, sin seis ni colegiados', async ({
+  // ENMIENDA del 03/12/2026 (#31): sin el cintillo «Equipo» (antetítulo para
+  // Impeccable 4.10.0); la cabecera abre con el titular.
+  test('a 1440px el titular, sin antetítulo, y el párrafo se centran en el eje de la sección y el recuento es el real, sin seis ni colegiados', async ({
     page,
   }) => {
     const seccion = await cargarEquipo(page, ANCHO_ESCRITORIO_PX)
     const cabecera = seccion.locator('[data-equipo-cabecera]')
-    const cintillo = cabecera.locator('p').first()
     const titular = cabecera.locator('h2')
     const resumen = cabecera.locator('[data-equipo-resumen]')
 
-    await expect(cintillo).toHaveText('Equipo')
+    await expect(cabecera.locator(':scope > :first-child')).toHaveJSProperty('tagName', 'H2')
+    await expect(cabecera.getByText('Equipo', { exact: true })).toHaveCount(0)
     await expect(titular).toHaveText('Nuestro equipo')
 
     const ejeDeLaSeccion = centroHorizontal(await cajaDe(seccion))
     const elementosCentrados: readonly (readonly [string, Locator])[] = [
-      ['cintillo', cintillo],
       ['titular', titular],
       ['párrafo', resumen],
     ]

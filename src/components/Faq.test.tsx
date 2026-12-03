@@ -310,22 +310,22 @@ describe('@s13 el teléfono de urgencias de la respuesta procede de la fuente ú
   })
 })
 
-describe('@s33 (rediseno_visual) la sección abre con su cintillo en versalitas, delante del titular', () => {
-  it('hay un párrafo con el texto "FAQ" (el rótulo del prototipo, docs/diseno-claude-design/Veterinaria La Sierra.dc.html:427) inmediatamente antes del h2, y no es un encabezado', () => {
+// `rediseno_visual` @s33, ENMENDADO el 03/12/2026 (#31, decisión de Pablo): sin
+// el cintillo «FAQ», que Impeccable 4.10.0 marcaba como antetítulo
+// (`kicker-above-heading`) y que solo repetía en siglas el titular.
+describe('@s33 (rediseno_visual) la sección abre con su titular, sin antetítulo', () => {
+  it('el primer hijo de la cabecera es el h2 "Preguntas frecuentes" y ya no hay ningún «FAQ» en la sección', () => {
     renderizarFaq()
 
     const seccion = obtenerSeccionFaq()
     const encabezado = within(seccion).getByRole('heading', { level: 2, name: 'Preguntas frecuentes' })
-    const cintillo = within(seccion).getByText('FAQ')
+    expect(seccion.querySelector('[data-faq-cabecera]')?.firstElementChild).toBe(encabezado)
+    expect(within(seccion).queryByText('FAQ')).toBeNull()
+  })
 
-    // Es un párrafo, no un encabezado: @s33 exige que el rótulo "no rompa la
-    // jerarquía de niveles" (no debe existir un h-algo adicional con ese texto).
-    expect(cintillo.tagName).toBe('P')
-    expect(within(seccion).queryByRole('heading', { name: 'FAQ' })).not.toBeInTheDocument()
-
-    // "Por delante del titular": el cintillo precede al <h2> en el orden del documento.
-    const posicionRelativa = cintillo.compareDocumentPosition(encabezado)
-    expect(Boolean(posicionRelativa & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true)
+  it('la hoja de estilos ya no declara el cintillo ni incluye el mixin "eyebrow"', () => {
+    expect(TEXTO_REAL_DE_FAQ_SCSS).not.toMatch(/\.eyebrow\s*\{/)
+    expect(TEXTO_REAL_DE_FAQ_SCSS).not.toContain('@include eyebrow')
   })
 })
 

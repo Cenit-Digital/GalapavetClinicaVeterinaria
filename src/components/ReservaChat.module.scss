@@ -7,8 +7,9 @@
 //
 // Anatomía del prototipo (`progress/fidelidad/delta_reserva.md`), portada por
 // escala — nunca un número copiado: dos columnas centradas entre sí, columna
-// de texto con cintillo/titular/párrafo, fila de dos píldoras y lista con
-// marcas; tarjeta de chat alta con tres bandas (cabecera, historial, pie).
+// de texto con titular/párrafo (el cintillo se retiró en #31: su texto vive ya
+// en el titular), fila de dos píldoras y lista con marcas; tarjeta de chat alta
+// con tres bandas (cabecera, historial, pie).
 .reservaChat {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
@@ -18,11 +19,6 @@
 
 // Columna de texto (VLS:256-259). El titular hereda familia, peso, tracking e
 // interlineado de `global.scss`; aquí solo su paso y su margen.
-.informacion .eyebrow {
-  @include eyebrow;
-  margin-block-end: espaciado(12);
-}
-
 .informacion h2 {
   margin: 0;
   color: var(--color-tinta);
@@ -193,10 +189,14 @@
 // Banda 2 — historial (VLS:282-286, VLS:757-765): absorbe el alto sobrante de
 // la tarjeta sobre el fondo de página y desplaza cuando la conversación crece.
 // Cada burbuja declara su autor en `data-autor` (Invariante 5: estado en
-// atributo, nunca en clase): la del asistente a la izquierda sobre superficie
-// con borde y cola inferior izquierda; la del visitante a la derecha, en
-// primario, con cola inferior derecha. El rótulo "Asistente:"/"Tú:" sigue en
-// el texto (@s20).
+// atributo, nunca en clase): la del asistente a la izquierda sobre el fondo
+// alterno, con cola inferior izquierda; la del visitante a la derecha, en
+// primario, con cola inferior derecha. El rótulo "Asistente:"/"Tú:" sigue en el
+// texto (@s20). Plana desde #31 (03/12/2026): con borde y superficie, la burbuja
+// del asistente era una tarjeta dentro de la tarjeta del chat (`nested-cards` de
+// Impeccable 4.10.0). Sin borde, la separa del historial (`--color-fondo`) el
+// fondo alterno, distinto de él en las cinco variantes; la superficie no valía,
+// porque en "eco" y "marca" es el mismo blanco que el fondo.
 [role='log'] {
   display: flex;
   flex: 1;
@@ -212,14 +212,12 @@
     margin: 0;
     padding: espaciado(12) espaciado(16);
     align-self: flex-start;
-    border: $ancho-borde-fino solid var(--color-borde);
     border-radius: $radio-medio $radio-medio $radio-medio $radio-pequeno;
-    background-color: var(--color-superficie);
+    background-color: var(--color-fondo-alterno);
     color: var(--color-tinta);
 
     &[data-autor='visitante'] {
       align-self: flex-end;
-      border-color: transparent;
       border-radius: $radio-medio $radio-medio $radio-pequeno $radio-medio;
       background-color: var(--color-primario);
       color: var(--color-sobre-primario);

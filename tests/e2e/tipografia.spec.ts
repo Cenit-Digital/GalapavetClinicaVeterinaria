@@ -100,10 +100,11 @@ test.describe('@s22 los dos ficheros de fuente se sirven en local, responden 200
 // Los párrafos que se miden son los de la sección de Servicios y no el primero
 // de la portada: ese pasó a ser el del hero, de varias líneas (`max-width: 58ch`,
 // tamaño con `clamp()`) y animado durante la entrada (`identidad_visual` @s23,
-// enmendado por la feature 48). El primer `p` de Servicios es su cintillo, de una
-// sola línea; el párrafo de apoyo, de varias, es el que de verdad puede saltar de
-// línea con la fuente de respaldo, y se mide también para que la puerta no sea
-// trivial.
+// enmendado por la feature 48). Hasta #31 (03/12/2026) el primer `p` de Servicios
+// era su cintillo, de una sola línea; sin él, el primer `p` es ya el propio párrafo
+// de apoyo, de varias, que es el que de verdad puede saltar de línea con la fuente
+// de respaldo. Se sigue midiendo también por su selector propio, para que la
+// puerta no dependa del orden de los párrafos.
 const SELECTOR_DEL_PRIMER_PARRAFO_DE_SERVICIOS = '#servicios p'
 const SELECTOR_DEL_PARRAFO_DE_APOYO_DE_SERVICIOS = '#servicios [data-servicios-apoyo]'
 

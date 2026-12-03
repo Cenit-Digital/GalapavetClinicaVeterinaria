@@ -30,9 +30,9 @@ const ANCHO_VENTANA_ANCHA_PX = 1600
 const ANCHO_VENTANA_1440_PX = 1440 // el segundo ancho de medida que exige @s19 literalmente
 const ALTO_VENTANA_PX = 900
 
-/** El valor computado real de "font-size" de un elemento, en píxeles. */
-async function fontSizePx(localizador: Locator): Promise<number> {
-  const texto = await localizador.evaluate((elemento) => getComputedStyle(elemento).fontSize)
+/** El valor computado real de "font-size" de un elemento (o de su pseudoelemento), en píxeles. */
+async function fontSizePx(localizador: Locator, pseudo: '::before' | null = null): Promise<number> {
+  const texto = await localizador.evaluate((elemento, p) => getComputedStyle(elemento, p).fontSize, pseudo)
   return parseFloat(texto)
 }
 
@@ -274,7 +274,10 @@ test.describe('@s20 los dos pasos altos de la escala tipográfica son fluidos y 
   // puede variar entre 320 y 1220px. Un representante real por paso,
   // localizado por estructura/ARIA (nunca por className, que es un hash
   // impredecible del build de CSS Modules):
-  //   -2 → `Cabecera.module.scss:47`  (descriptor bajo el logotipo)
+  //   -2 → `Servicios.module.scss` (la marca "✓" de cada punto del desglose
+  //        abierto, en su `::before`). Hasta #31 era el descriptor bajo el
+  //        logotipo, que sube al -1 por el suelo de 11 px del texto funcional
+  //        de Impeccable (`undersized-ui-text`); la escala no cambia.
   //   -1 → `PieDePagina.module.scss:14` (el propio pie de página)
   //        NO el CTA de urgencias de la cabecera: a 320px la cabecera está en
   //        modo móvil y ese control solo existe dentro del panel plegado.
@@ -287,6 +290,10 @@ test.describe('@s20 los dos pasos altos de la escala tipográfica son fluidos y 
     readonly esperadoPx: number
     readonly ruta: string
     readonly localizar: (page: Page) => Locator
+    /** Pseudoelemento que pinta el paso, si no es el propio elemento. */
+    readonly pseudo?: '::before'
+    /** Lo que hay que hacer en la página para que el representante exista. */
+    readonly preparar?: (page: Page) => Promise<void>
   }
 
   const PASOS_FIJOS: readonly PasoFijo[] = [
@@ -294,7 +301,9 @@ test.describe('@s20 los dos pasos altos de la escala tipográfica son fluidos y 
       paso: -2,
       esperadoPx: 10.24,
       ruta: `${SUBPATH_DE_PRODUCCION}/`,
-      localizar: (paginaActual) => paginaActual.locator('header a[href="#inicio"] > span > span').first(),
+      localizar: (paginaActual) => paginaActual.locator('#servicios [data-detalle-servicio] li').first(),
+      pseudo: '::before',
+      preparar: (paginaActual) => paginaActual.locator('#servicios [data-servicio-control]').first().click(),
     },
     {
       paso: -1,
@@ -335,10 +344,11 @@ test.describe('@s20 los dos pasos altos de la escala tipográfica son fluidos y 
     for (const pasoFijo of PASOS_FIJOS) {
       await page.setViewportSize({ width: ANCHO_MOVIL_MINIMO_PX, height: ALTO_VENTANA_PX })
       await page.goto(pasoFijo.ruta)
-      const en320 = await fontSizePx(pasoFijo.localizar(page))
+      await pasoFijo.preparar?.(page)
+      const en320 = await fontSizePx(pasoFijo.localizar(page), pasoFijo.pseudo ?? null)
 
       await page.setViewportSize({ width: ANCHO_MAXIMO_CONTENEDOR_PX, height: ALTO_VENTANA_PX })
-      const en1220 = await fontSizePx(pasoFijo.localizar(page))
+      const en1220 = await fontSizePx(pasoFijo.localizar(page), pasoFijo.pseudo ?? null)
 
       expect(en320, `paso ${pasoFijo.paso} a 320px`).toBe(pasoFijo.esperadoPx)
       expect(en1220, `paso ${pasoFijo.paso} a 1220px`).toBe(pasoFijo.esperadoPx)

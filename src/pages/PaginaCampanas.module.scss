@@ -3,12 +3,6 @@
   padding-block: espaciado(64);
   color: var(--color-texto);
 
-  // Cintillo del encabezado de página (@s39 de "rediseno_visual.feature"):
-  // mismo mecanismo (el mixin "eyebrow" de `_api.scss`) que "PaginaTienda.module.scss".
-  .cintillo {
-    @include eyebrow;
-  }
-
   h1 {
     font-family: var(--fuente-titulares);
     font-size: paso-tipografico(5);

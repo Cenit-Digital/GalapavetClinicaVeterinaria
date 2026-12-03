@@ -29,14 +29,17 @@ async function cargarContacto(page: Page, ancho: number): Promise<Locator> {
 }
 
 test.describe('@s1 de fidelidad_contacto: cabecera y dos columnas en escritorio', () => {
-  test('a 1440px hay cintillo, titular y párrafo sin promesas, y el formulario y la información comparten fila', async ({ page }) => {
+  // ENMIENDA del 03/12/2026 (#31): sin el cintillo «Contacto» (antetítulo para
+  // Impeccable 4.10.0); la cabecera abre con el titular y su único párrafo.
+  test('a 1440px hay titular sin antetítulo y párrafo sin promesas, y el formulario y la información comparten fila', async ({ page }) => {
     const contacto = await cargarContacto(page, ANCHO_ESCRITORIO_PX)
     const cabecera = contacto.locator('[data-contacto-cabecera]')
-    const cintillo = cabecera.locator('p').first()
     const titular = cabecera.getByRole('heading', { level: 2 })
     const parrafo = cabecera.locator('p').last()
 
-    await expect(cintillo).toHaveText('Contacto')
+    await expect(cabecera.locator(':scope > :first-child')).toHaveJSProperty('tagName', 'H2')
+    await expect(cabecera.locator('p')).toHaveCount(1)
+    await expect(cabecera.getByText('Contacto', { exact: true })).toHaveCount(0)
     await expect(titular).not.toHaveText('Contacto')
     await expect(titular).toContainText('Galapagar')
     await expect(parrafo).not.toContainText(/urgencias|24 h|mismo día|guardia|paseo de casa/i)

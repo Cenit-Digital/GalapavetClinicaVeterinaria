@@ -80,9 +80,6 @@ export function Galeria({ catalogo = GALERIA }: GaleriaProps = {}): React.JSX.El
           por la derecha de la ventana (fidelidad_galeria @s1/@s4). */}
       <div className={styles.cabecera} data-contenedor-principal data-galeria-cabecera>
         <div className={styles.texto}>
-          <p className={styles.eyebrow} data-galeria-cintillo>
-            Galería
-          </p>
           <h2>Galería</h2>
           <p id="galeria-aviso-demostracion" className={styles.aviso}>
             Contenido de demostración. Estas fotografías y sus pies son de ejemplo, no fotografías reales de pacientes

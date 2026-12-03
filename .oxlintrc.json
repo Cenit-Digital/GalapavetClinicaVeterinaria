@@ -48,7 +48,9 @@
     ".harness/**",
     "scripts/harness-upgrade.mjs",
     ".memoria-cache/**",
-    "docs/**"
+    "docs/**",
+    ".claude/skills/**",
+    ".agents/skills/**"
   ],
   "overrides": [
     {

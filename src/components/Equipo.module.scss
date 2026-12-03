@@ -26,17 +26,6 @@
   text-align: center;
 }
 
-// El cintillo en versalitas que precede al título (@s33): "Equipo" pinta su
-// fondo con un ROL DE COLOR del sistema (`Landing.tsx`), no la fotografía a
-// sangre del Hero, así que usa el "--color-acento-tinta" por defecto del
-// mixin, sin excepción de color: la de la Enmienda 2 (un cintillo propio del
-// Hero) la derogó la feature 48, que lo retiró. El centrado lo hereda de
-// `.cabecera`.
-.cabecera .eyebrow {
-  @include eyebrow;
-  margin-block-end: espaciado(12);
-}
-
 .cabecera h2 {
   margin: 0;
   color: var(--color-tinta);

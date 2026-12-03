@@ -1,6 +1,6 @@
 # CI selectiva de Galapavet
 
-`scripts/ci-plan.mjs` calcula el alcance con el selector oficial de TemplateSSDUncleBob v0.7.0 y el mapa
+`scripts/ci-plan.mjs` calcula el alcance con el selector oficial de TemplateSSDUncleBob v0.8.2 y el mapa
 `scripts/ci-map.json`. Los estilos y tests enumerados de FAQ y galería conservan las pruebas de su familia. Los PR internos que solo añaden o modifican tests de `src/` con un módulo TypeScript asociado y sin rutas sensibles ejecutan el humo, esos tests y los contratos de las familias afectadas. Sus componentes
 y lógica de contenido, datos del cliente, rutas, Pages, dependencias y cualquier archivo desconocido conservan la suite
 completa. #9 (enlaces directos) y #7 (arnés) son casos históricos completos de `scripts/ci-casos.json`.

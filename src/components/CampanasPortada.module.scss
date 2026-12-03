@@ -12,11 +12,6 @@
   max-width: 52ch;
 }
 
-.eyebrow {
-  @include eyebrow;
-  margin-block-end: espaciado(12);
-}
-
 .presentacion h2 {
   margin: 0;
   color: var(--color-tinta);

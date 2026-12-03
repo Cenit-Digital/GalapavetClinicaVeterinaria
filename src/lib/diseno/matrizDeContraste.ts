@@ -369,8 +369,10 @@ export const MATRIZ_DE_USO_DEL_SISTEMA: readonly EntradaDeMatrizDeUso[] = [
 
   // Acento legible: nunca `--color-acento` a secas, siempre su tinta.
   { rol: 'acento-tinta', fondo: 'acento-suave', uso: 'texto normal' }, // `_api.scss:281-282` (mixin `pildora-etiqueta`)
-  { rol: 'acento-tinta', fondo: 'fondo', uso: 'texto normal' }, // `_api.scss:330-331` (mixin `eyebrow`)
-  { rol: 'acento-tinta', fondo: 'fondo-alterno', uso: 'texto normal' }, // `CampanasPortada.module.scss` (`.eyebrow`) dentro de `Landing.tsx` `.seccionAlterna`
+  // Sin `acento-tinta` sobre `fondo` ni sobre `fondo-alterno` desde #31 (03/12/2026):
+  // los pintaban solo los cintillos de sección (mixin `eyebrow`), que se retiraron.
+  // El mixin queda dentro de tarjetas (fila de `superficie`); los dos pares siguen
+  // siendo APTOS y los custodia @s7 sobre los tokens.
   { rol: 'acento-tinta', fondo: 'superficie', uso: 'texto normal' }, // `Servicios.module.scss:52` dentro de `tarjeta`
 
   // Bordes que IDENTIFICAN un control: mínimo de 3:1 por SC 1.4.11 (@s8).

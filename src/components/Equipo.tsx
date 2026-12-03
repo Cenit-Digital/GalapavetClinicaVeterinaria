@@ -13,13 +13,11 @@ import {
 import styles from './Equipo.module.scss'
 
 /**
- * Cintillo de la sección (@s33 de `rediseno_visual.feature`): escrito en
- * minúsculas/mayúscula inicial a propósito — las versalitas las aplica el
- * mixin `eyebrow` (`src/styles/_api.scss`) vía `text-transform`, no un
- * literal ya en mayúsculas. Cintillo «Equipo» y titular «Nuestro equipo»,
- * como el prototipo (Enmienda 1 de `progress/fidelidad/enmiendas_equipo.md`).
+ * Titular de la sección, como el prototipo (Enmienda 1 de
+ * `progress/fidelidad/enmiendas_equipo.md`). Sin el cintillo «Equipo» desde #31
+ * (03/12/2026, `rediseno_visual` @s33 enmendado): Impeccable 4.10.0 lo marcaba
+ * como antetítulo y el titular ya lleva esa palabra.
  */
-const ROTULO_CINTILLO = 'Equipo'
 const TITULO = 'Nuestro equipo'
 
 interface EquipoProps {
@@ -93,7 +91,6 @@ export function Equipo({ listado = EQUIPO }: EquipoProps = {}): React.JSX.Elemen
   return (
     <section aria-label="Equipo" className={styles.equipo} data-contenedor-principal>
       <div className={styles.cabecera} data-equipo-cabecera>
-        <p className={styles.eyebrow}>{ROTULO_CINTILLO}</p>
         <h2>{TITULO}</h2>
         <p className={styles.resumen} data-equipo-resumen>
           {resumen}

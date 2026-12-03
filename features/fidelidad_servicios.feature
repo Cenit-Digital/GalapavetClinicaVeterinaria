@@ -2,11 +2,18 @@ Feature: Fidelidad visual de los servicios
   Como visitante quiero poder escanear los servicios y abrir su detalle en
   tarjetas completas para comprender la oferta real de la clínica.
 
+  # ENMIENDA del 03/12/2026 (#31; decisión de Pablo: opción A, «corregir ya»).
+  # Impeccable 4.10.0 marca como antetítulo (`kicker-above-heading`) todo rótulo
+  # corto en versalitas que va solo justo encima de un titular. Se quita; sus
+  # palabras pasan al titular solo si aportan algo que el titular no dice.
+  # «Lo que hacemos» no aporta nada al titular «Servicios veterinarios en
+  # Galapagar». CLÁUSULA LITERAL RETIRADA:
+  #     Then aparece el cintillo "Lo que hacemos"
   @s1
   Scenario: La cabecera de servicios presenta la jerarquía del diseño con datos reales
     Given la portada renderizada a 1440 píxeles de ancho
     When se visualiza la sección de servicios
-    Then aparece el cintillo "Lo que hacemos"
+    Then la cabecera abre con su titular, sin ningún rótulo corto encima
     And aparece un titular de dos partes cuya segunda parte usa la localidad real de la fuente única
     And aparece un texto de apoyo que deriva el recuento real de servicios
     And el texto no atribuye a Galapavet servicios que no estén en su catálogo publicado
