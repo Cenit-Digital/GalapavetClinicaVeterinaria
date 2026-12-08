@@ -172,9 +172,9 @@ test('gate CLI devuelve el resultado exigido por los jobs', () => {
 test('solo se importan seis componentes CI oficiales con sus bytes publicados', () => {
   const metadata = JSON.parse(read('scripts/ci-template.json'))
   assert.equal(metadata.repository, 'https://github.com/Cenit-Digital/TemplateSSDUncleBob.git')
-  assert.equal(metadata.commit, 'a186434c68cd82fc855cf87852b1cc1dc1d465e0')
+  assert.equal(metadata.commit, 'ed5df62ab123db5bdb26acca53fc872be9257891')
   assert.deepEqual(metadata.fileCommits, {})
-  assert.equal(metadata.ref, 'v0.8.2'); assert.equal(Object.keys(metadata.files).length, 6)
+  assert.equal(metadata.ref, 'v0.8.5'); assert.equal(Object.keys(metadata.files).length, 6)
   assert.deepEqual(Object.keys(metadata.files).toSorted(), ['.harness/ci-map.schema.json', '.harness/ci-report.mjs', '.harness/ci-scope.mjs', '.harness/examples/ci-map.json', '.harness/examples/ci-selective.yml', 'docs/ci-selectiva.md'])
   for (const [file, digest] of Object.entries(metadata.files)) assert.equal(createHash('sha256').update(fs.readFileSync(file)).digest('hex'), digest, file)
 })
