@@ -24,37 +24,45 @@ describe('@s1 la sección se anuncia como una región con su encabezado', () => 
   })
 })
 
+// Los tres títulos añadidos en la reunión del 16-08 abrevian el nombre publicado:
+// cada uno se corresponde, a mano, con un punto concreto de SERVICIOS.
+const SERVICIO_PUBLICADO_DE: Readonly<Record<string, string>> = {
+  'Desparasitación': 'Desparasitaciones',
+  Microchip: 'Identificación con microchip',
+  'Medicina preventiva': 'Preventiva',
+}
+
 describe('@s2 se muestra una tarjeta por cada campaña del catálogo de demo', () => {
-  it('hay exactamente 3 tarjetas, con los 3 títulos reales en orden, cada uno un servicio publicado', () => {
+  it('hay exactamente 6 tarjetas, con los 6 títulos reales en orden, cada uno un servicio publicado', () => {
     renderizarCampanasPortada()
 
     const region = screen.getByRole('region', { name: 'Campañas de prevención' })
     const tarjetas = within(region).getAllByRole('listitem')
-    expect(tarjetas).toHaveLength(3)
+    expect(tarjetas).toHaveLength(6)
 
     const titulos = within(region)
       .getAllByRole('heading', { level: 3 })
       .map((encabezado) => encabezado.textContent)
-    expect(titulos).toEqual(['Vacunaciones', 'Chequeo', 'Odontología'])
+    expect(titulos).toEqual(['Vacunaciones', 'Chequeo', 'Odontología', 'Desparasitación', 'Microchip', 'Medicina preventiva'])
 
     const puntosPublicados = SERVICIOS.flatMap((bloque) => bloque.puntos)
     for (const titulo of titulos) {
-      expect(puntosPublicados).toContain(titulo)
+      expect(puntosPublicados).toContain(SERVICIO_PUBLICADO_DE[titulo ?? ''] ?? titulo)
     }
   })
 })
 
 describe('@s3 cada tarjeta muestra su estado, y el único estado admitido es la marca de demostración', () => {
-  it('las 3 tarjetas muestran el texto exacto "Demostración" y ninguna muestra otro estado', () => {
+  it('las 6 tarjetas muestran el texto exacto "Demostración" y ninguna muestra otro estado', () => {
     renderizarCampanasPortada()
 
     const region = screen.getByRole('region', { name: 'Campañas de prevención' })
     const tarjetas = within(region).getAllByRole('listitem')
-    expect(tarjetas).toHaveLength(3)
+    expect(tarjetas).toHaveLength(6)
     for (const tarjeta of tarjetas) {
       expect(within(tarjeta).getByText('Demostración')).toBeInTheDocument()
     }
-    expect(within(region).getAllByText('Demostración')).toHaveLength(3)
+    expect(within(region).getAllByText('Demostración')).toHaveLength(6)
   })
 })
 
@@ -177,7 +185,7 @@ describe('@s8 ninguna tarjeta afirma disponibilidad, escasez ni política comerc
 })
 
 describe('@s11 cada tarjeta entera enlaza a la página de campañas', () => {
-  it('el destino de la tarjeta "Odontología" y de las 3 tarjetas es exactamente "/campanas"', () => {
+  it('el destino de la tarjeta "Odontología" y de las 6 tarjetas es exactamente "/campanas"', () => {
     renderizarCampanasPortada()
 
     const region = screen.getByRole('region', { name: 'Campañas de prevención' })
@@ -210,7 +218,7 @@ describe('@s13 las imágenes de las tarjetas se sirven en local', () => {
 
     const region = screen.getByRole('region', { name: 'Campañas de prevención' })
     const imagenes = within(region).getAllByRole('presentation')
-    expect(imagenes).toHaveLength(3)
+    expect(imagenes).toHaveLength(6)
     for (const imagen of imagenes) {
       const src = imagen.getAttribute('src') ?? ''
       expect(src.startsWith('http://')).toBe(false)

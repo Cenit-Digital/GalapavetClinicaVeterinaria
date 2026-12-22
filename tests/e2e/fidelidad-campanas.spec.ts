@@ -10,6 +10,9 @@ const DETALLES_PUBLICADOS = [
   'Bloque de servicios: Medicina general',
   'Bloque de servicios: Medicina general',
   'Bloque de servicios: Especialidades',
+  'Bloque de servicios: Medicina general',
+  'Bloque de servicios: Medicina general',
+  'Bloque de servicios: Medicina general',
 ]
 
 async function cargarCampanas(page: Page, ancho: number): Promise<Locator> {
@@ -66,8 +69,8 @@ test.describe('@s2 de fidelidad_campanas: tarjetas demostrativas honestas', () =
     await expect(seccion).not.toContainText(/€|\bEUR\b|%|hasta el|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre/i)
 
     const tarjetas = seccion.locator('[data-tarjeta-campana]')
-    await expect(tarjetas).toHaveCount(3)
-    for (let indice = 0; indice < 3; indice += 1) {
+    await expect(tarjetas).toHaveCount(6)
+    for (let indice = 0; indice < 6; indice += 1) {
       const tarjeta = tarjetas.nth(indice)
       await expect(tarjeta.locator('[data-imagen-campana]')).toHaveAttribute('src', /\/img\/campanas\//)
       await expect(tarjeta.locator('[data-etiqueta-campana]')).toHaveText('Demostración')
@@ -77,13 +80,13 @@ test.describe('@s2 de fidelidad_campanas: tarjetas demostrativas honestas', () =
 })
 
 test.describe('@s3 de fidelidad_campanas: destinos de la composición', () => {
-  test('el CTA primario y las tres tarjetas llevan al listado publicado', async ({ page }) => {
+  test('el CTA primario y las seis tarjetas llevan al listado publicado', async ({ page }) => {
     const seccion = await cargarCampanas(page, ANCHO_ESCRITORIO_PX)
     await expect(seccion.locator('[data-campanas-cta]')).toHaveAccessibleName('Ver campañas')
     await expect(seccion.locator('[data-campanas-cta]')).toHaveAttribute('href', /\/campanas$/)
     const tarjetas = seccion.locator('[data-tarjeta-campana] a')
-    await expect(tarjetas).toHaveCount(3)
-    for (let indice = 0; indice < 3; indice += 1) await expect(tarjetas.nth(indice)).toHaveAttribute('href', /\/campanas$/)
+    await expect(tarjetas).toHaveCount(6)
+    for (let indice = 0; indice < 6; indice += 1) await expect(tarjetas.nth(indice)).toHaveAttribute('href', /\/campanas$/)
   })
 
   test('el CTA es el botón primario relleno: fondo --color-primario y texto --color-sobre-primario', async ({ page }) => {

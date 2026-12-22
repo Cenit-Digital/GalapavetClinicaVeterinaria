@@ -117,8 +117,8 @@ describe('@s2 no hay pasarela de pago ni forma alguna de comprar', () => {
   })
 })
 
-describe('@s6 los filtros son las cuatro categorías publicadas por el cliente, más el control "Todos"', () => {
-  it('el grupo "Filtrar por categoría" contiene exactamente 5 controles, en este orden', () => {
+describe('@s6 los filtros son las ocho categorías publicadas por el cliente, más el control "Todos"', () => {
+  it('el grupo "Filtrar por categoría" contiene exactamente 9 controles, en este orden', () => {
     renderizarPaginaTienda()
 
     const grupo = screen.getByRole('group', { name: 'Filtrar por categoría' })
@@ -131,7 +131,7 @@ describe('@s6 los filtros son las cuatro categorías publicadas por el cliente, 
 const CATEGORIAS_INVENTADAS_DEL_PROTOTIPO = ['Dietas veterinarias', 'Piensos']
 
 describe('@s7 ninguna categoría inventada por el prototipo sobrevive', () => {
-  it('el texto no contiene ninguna categoría inventada y no hay ningún filtro con nombre distinto de los 5', () => {
+  it('el texto no contiene ninguna categoría inventada y no hay ningún filtro con nombre distinto de los 9', () => {
     renderizarPaginaTienda()
 
     const texto = document.body.textContent ?? ''
@@ -149,8 +149,8 @@ describe('@s7 ninguna categoría inventada por el prototipo sobrevive', () => {
   })
 })
 
-describe('@s8 al cargar la página el filtro activo es "Todos" y se ven las ocho tarjetas', () => {
-  it('aria-pressed "true" en Todos, "false" en el resto, y 8 tarjetas en la rejilla', () => {
+describe('@s8 al cargar la página el filtro activo es "Todos" y se ven las doce tarjetas', () => {
+  it('aria-pressed "true" en Todos, "false" en el resto, y 12 tarjetas en la rejilla', () => {
     renderizarPaginaTienda()
 
     const grupo = screen.getByRole('group', { name: 'Filtrar por categoría' })
@@ -214,7 +214,7 @@ describe('@s13 cada tarjeta declara su producto y su categoría real', () => {
 })
 
 describe('@s14 cada tarjeta muestra su importe de ejemplo con el formato fijado', () => {
-  it('los ocho nombres accesibles de importe son, en este orden, "Importe de ejemplo: X €"', () => {
+  it('los doce nombres accesibles de importe son, en este orden, "Importe de ejemplo: X €"', () => {
     renderizarPaginaTienda()
 
     const importes = screen.getAllByText(/^Importe de ejemplo: /)
@@ -227,12 +227,16 @@ describe('@s14 cada tarjeta muestra su importe de ejemplo con el formato fijado'
       'Importe de ejemplo: 6,30 €',
       'Importe de ejemplo: 4,45 €',
       'Importe de ejemplo: 3,15 €',
+      'Importe de ejemplo: 16,90 €',
+      'Importe de ejemplo: 11,20 €',
+      'Importe de ejemplo: 7,50 €',
+      'Importe de ejemplo: 8,90 €',
     ])
   })
 })
 
 describe('@s5 ninguna imagen de la página se pide a un tercero', () => {
-  it('exactamente 8 imágenes de producto, origen local, sin "pexels" y con alt vacío', () => {
+  it('exactamente 12 imágenes de producto, origen local, sin "pexels" y con alt vacío', () => {
     renderizarPaginaTienda()
 
     const imagenes = document.querySelectorAll('img')
@@ -248,7 +252,7 @@ describe('@s5 ninguna imagen de la página se pide a un tercero', () => {
 })
 
 describe('@s15 un producto de demostración sin nombre se descarta y el resto se sigue mostrando', () => {
-  it('quedan 7 tarjetas, ninguna con nombre accesible vacío ni importe sin nombre de producto', () => {
+  it('quedan 11 tarjetas, ninguna con nombre accesible vacío ni importe sin nombre de producto', () => {
     renderizarPaginaTienda({ catalogo: catalogoConNombreVaciado('Cama de ejemplo talla M') })
 
     const tarjetas = screen.getAllByRole('listitem')
@@ -580,8 +584,8 @@ describe('@s10 una categoría real sin ningún producto de demostración muestra
   })
 })
 
-describe('@s11 con el catálogo de demostración vacío se siguen ofreciendo las cuatro categorías del cliente', () => {
-  it('rejilla vacía, aviso de catálogo vacío, 5 filtros y "Ver la cesta, 0 artículos"', () => {
+describe('@s11 con el catálogo de demostración vacío se siguen ofreciendo las ocho categorías del cliente', () => {
+  it('rejilla vacía, aviso de catálogo vacío, 9 filtros y "Ver la cesta, 0 artículos"', () => {
     renderizarPaginaTienda({ catalogo: [] })
 
     expect(screen.queryAllByRole('listitem')).toHaveLength(0)
@@ -597,7 +601,7 @@ describe('@s11 con el catálogo de demostración vacío se siguen ofreciendo las
 describe('@s16 un producto en una categoría no publicada hace fallar la construcción y no se renderiza ninguna tarjeta', () => {
   it('con un producto de categoría inválida, la rejilla no muestra ninguna tarjeta', () => {
     const catalogoCorrupto: ProductoDemo[] = [
-      { nombre: 'Producto inválido', categoria: 'Antiparasitarios', importeCentimos: 100, imagen: '/img/x.webp' },
+      { nombre: 'Producto inválido', categoria: 'Piensos', importeCentimos: 100, imagen: '/img/x.webp' },
       ...PRODUCTOS_DEMO,
     ]
 
@@ -849,7 +853,7 @@ describe('rediseno_visual @s38 la imagen de cada producto conserva su relación 
     expect(bloqueImg).toContain('@include hueco-de-imagen(4, 3);')
   })
 
-  it('las ocho imágenes del catálogo declaran 800×600 en el marcado real', () => {
+  it('las doce imágenes del catálogo declaran 800×600 en el marcado real', () => {
     renderizarPaginaTienda()
 
     const imagenes = document.querySelectorAll('img')
@@ -882,17 +886,21 @@ const CATALOGO_ANTES_DEL_REDISENO: readonly ProductoLiteral[] = [
   { nombre: 'Manta de ejemplo de 60 × 40 cm', categoria: 'Descanso', importeCentimos: 630 },
   { nombre: 'Mordedor de ejemplo de caucho', categoria: 'Juegos', importeCentimos: 445 },
   { nombre: 'Pelota de ejemplo con sonido', categoria: 'Juegos', importeCentimos: 315 },
+  { nombre: 'Pienso de dieta de ejemplo · 2 kg', categoria: 'Dietas', importeCentimos: 1690 },
+  { nombre: 'Pipeta antiparasitaria de ejemplo', categoria: 'Antiparasitarios', importeCentimos: 1120 },
+  { nombre: 'Champú de ejemplo para mascotas', categoria: 'Higiene', importeCentimos: 750 },
+  { nombre: 'Comedero de ejemplo', categoria: 'Accesorios', importeCentimos: 890 },
 ] as const
 
 describe('rediseno_visual @s38 el catálogo tiene exactamente los mismos productos que antes de este rediseño', () => {
-  it('los ocho productos declarados en el TEXTO REAL de "src/data/tienda.ts" coinciden, en orden, con el literal fijado antes de tocar ningún fichero de este rediseño', () => {
+  it('los doce productos declarados en el TEXTO REAL de "src/data/tienda.ts" coinciden, en orden, con el literal fijado antes de tocar ningún fichero de este rediseño', () => {
     const productosReales = productosDeclaradosEnElTexto(TEXTO_DATOS_TIENDA)
 
     expect(productosReales).toHaveLength(12)
     expect(productosReales).toEqual(CATALOGO_ANTES_DEL_REDISENO)
   })
 
-  it('el listado renderizado muestra exactamente esos ocho productos, con su categoría y su importe de ejemplo, en el mismo orden', () => {
+  it('el listado renderizado muestra exactamente esos doce productos, con su categoría y su importe de ejemplo, en el mismo orden', () => {
     renderizarPaginaTienda()
 
     const tarjetas = screen.getAllByRole('listitem')

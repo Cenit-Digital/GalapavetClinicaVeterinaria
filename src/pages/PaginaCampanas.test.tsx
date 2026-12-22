@@ -141,8 +141,16 @@ describe('@s2 el listado se presenta con su encabezado y sus migas de pan', () =
   })
 })
 
+// Los tres títulos añadidos en la reunión del 16-08 abrevian el nombre publicado:
+// cada uno se corresponde, a mano, con un punto concreto de SERVICIOS.
+const SERVICIO_PUBLICADO_DE: Readonly<Record<string, string>> = {
+  'Desparasitación': 'Desparasitaciones',
+  Microchip: 'Identificación con microchip',
+  'Medicina preventiva': 'Preventiva',
+}
+
 describe('@s3 el listado muestra una tarjeta por cada campaña del catálogo de demo', () => {
-  it('exactamente 3 tarjetas con 3 h2 en orden, cada título publicado por el cliente', () => {
+  it('exactamente 6 tarjetas con 6 h2 en orden, cada título publicado por el cliente', () => {
     window.history.pushState(null, '', '/campanas')
     renderizarApp()
 
@@ -157,7 +165,7 @@ describe('@s3 el listado muestra una tarjeta por cada campaña del catálogo de 
 
     const puntosPublicados = SERVICIOS.flatMap((bloque) => bloque.puntos)
     for (const titulo of titulos) {
-      expect(puntosPublicados).toContain(titulo)
+      expect(puntosPublicados).toContain(SERVICIO_PUBLICADO_DE[titulo ?? ''] ?? titulo)
     }
   })
 })
@@ -450,7 +458,7 @@ describe('@s18 las migas de la ficha tienen tres niveles y la actual se marca co
 
     const ruta = screen.getByRole('navigation', { name: 'Ruta' })
     const elementos = ruta.querySelectorAll('li')
-    expect(elementos).toHaveLength(6)
+    expect(elementos).toHaveLength(3)
 
     const primero = elementos[0] as HTMLElement
     const segundo = elementos[1] as HTMLElement
@@ -465,7 +473,7 @@ describe('@s18 las migas de la ficha tienen tres niveles y la actual se marca co
 })
 
 describe('@s19 «Otras campañas» lista las demás campañas del catálogo y nunca la abierta', () => {
-  it('h2 "Otras campañas", 2 tarjetas (Chequeo/Odontología), nunca Vacunaciones, con "Demostración" y sus destinos', () => {
+  it('h2 "Otras campañas", las otras 5 tarjetas, nunca Vacunaciones, con "Demostración" y sus destinos', () => {
     window.history.pushState(null, '', '/campanas?campana=vacunaciones')
     renderizarApp()
 
@@ -476,10 +484,10 @@ describe('@s19 «Otras campañas» lista las demás campañas del catálogo y nu
     const dentro = within(bloque as HTMLElement)
 
     const tarjetas = dentro.getAllByRole('listitem')
-    expect(tarjetas).toHaveLength(2)
+    expect(tarjetas).toHaveLength(5)
 
     const titulos = tarjetas.map((tarjeta) => tarjeta.querySelector('h3')?.textContent)
-    expect(titulos).toEqual(['Chequeo', 'Odontología'])
+    expect(titulos).toEqual(['Chequeo', 'Odontología', 'Desparasitación', 'Microchip', 'Medicina preventiva'])
     expect(titulos).not.toContain('Vacunaciones')
 
     for (const tarjeta of tarjetas) {
@@ -487,12 +495,18 @@ describe('@s19 «Otras campañas» lista las demás campañas del catálogo y nu
     }
 
     const destinos = dentro.getAllByRole('link').map((enlace) => enlace.getAttribute('href'))
-    expect(destinos).toEqual(['/campanas?campana=chequeo', '/campanas?campana=odontologia'])
+    expect(destinos).toEqual([
+      '/campanas?campana=chequeo',
+      '/campanas?campana=odontologia',
+      '/campanas?campana=desparasitacion',
+      '/campanas?campana=microchip',
+      '/campanas?campana=preventiva',
+    ])
   })
 })
 
 describe('@s20 ninguna imagen de la página se pide a un tercero', () => {
-  it('exactamente 3 imágenes locales (una por tarjeta), sin "http(s)://" ni "pexels", con alt vacío', () => {
+  it('exactamente 6 imágenes locales (una por tarjeta), sin "http(s)://" ni "pexels", con alt vacío', () => {
     window.history.pushState(null, '', '/campanas')
     renderizarApp()
 
@@ -550,12 +564,15 @@ describe('@s23 si la preferencia de movimiento no se puede consultar se desplaza
   })
 })
 
-/** Las cuatro direcciones que recorren el listado y las tres fichas (@s24/@s25/@s26). */
-const CUATRO_VISTAS = [
+/** Las siete direcciones que recorren el listado y las seis fichas (@s24/@s25/@s26). */
+const TODAS_LAS_VISTAS = [
   '/campanas',
   '/campanas?campana=vacunaciones',
   '/campanas?campana=chequeo',
   '/campanas?campana=odontologia',
+  '/campanas?campana=desparasitacion',
+  '/campanas?campana=microchip',
+  '/campanas?campana=preventiva',
 ]
 
 /** Comprueba las cláusulas comunes de @s24 sobre el texto completo del contenido principal. */
@@ -581,7 +598,7 @@ describe('@s24 ningún texto del contenido principal muestra un precio', () => {
     expect(within(main).queryAllByText('Precio', { exact: true })).toHaveLength(0)
   })
 
-  it.each(CUATRO_VISTAS.slice(1))('en la ficha "%s", "Precio" aparece una sola vez, como etiqueta del panel pendiente', (ruta) => {
+  it.each(TODAS_LAS_VISTAS.slice(1))('en la ficha "%s", "Precio" aparece una sola vez, como etiqueta del panel pendiente', (ruta) => {
     window.history.pushState(null, '', ruta)
     renderizarApp()
 
@@ -633,7 +650,7 @@ describe('@s25 ningún texto del contenido principal muestra una fecha ni un per
     expect(within(main).queryAllByText('Plazas', { exact: true })).toHaveLength(0)
   })
 
-  it.each(CUATRO_VISTAS.slice(1))(
+  it.each(TODAS_LAS_VISTAS.slice(1))(
     'en la ficha "%s", "Vigencia" y "Plazas" aparecen una sola vez, como etiquetas del panel pendiente',
     (ruta) => {
       window.history.pushState(null, '', ruta)
@@ -652,7 +669,7 @@ describe('@s25 ningún texto del contenido principal muestra una fecha ni un per
 })
 
 describe('@s26 ningún texto del contenido principal anuncia urgencias 24 h ni arrastra datos del prototipo ajeno', () => {
-  it.each(CUATRO_VISTAS)('en "%s", sin urgencias/24h, sin datos del prototipo ajeno, y el único estado es "Demostración"', (ruta) => {
+  it.each(TODAS_LAS_VISTAS)('en "%s", sin urgencias/24h, sin datos del prototipo ajeno, y el único estado es "Demostración"', (ruta) => {
     window.history.pushState(null, '', ruta)
     renderizarApp()
 
@@ -755,18 +772,18 @@ describe('@s31 caso límite — si ninguna campaña del catálogo es válida se 
 })
 
 describe('@s32 caso límite — una campaña sin título se descarta y el resto se sigue mostrando', () => {
-  it('exactamente 2 tarjetas (Vacunaciones/Odontología), ninguna con nombre accesible vacío, sin enlace a "chequeo"', () => {
+  it('exactamente 5 tarjetas (todas menos Chequeo), ninguna con nombre accesible vacío, sin enlace a "chequeo"', () => {
     window.history.pushState(null, '', '/campanas')
     renderizarPaginaConCatalogo(catalogoConTituloVaciado('Chequeo'))
 
     const listado = screen.getByRole('list', { name: 'Listado de campañas' })
     const tarjetas = within(listado).getAllByRole('listitem')
-    expect(tarjetas).toHaveLength(2)
+    expect(tarjetas).toHaveLength(5)
 
     const titulos = within(listado)
       .getAllByRole('heading', { level: 2 })
       .map((encabezado) => encabezado.textContent)
-    expect(titulos).toEqual(['Vacunaciones', 'Odontología'])
+    expect(titulos).toEqual(['Vacunaciones', 'Odontología', 'Desparasitación', 'Microchip', 'Medicina preventiva'])
 
     for (const tarjeta of tarjetas) {
       const enlace = within(tarjeta).getByRole('link')

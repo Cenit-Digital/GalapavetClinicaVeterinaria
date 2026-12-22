@@ -155,7 +155,7 @@ $inicio-de-columna: max(var(--sangrado-lateral), calc((100% - #{$ancho-maximo-co
 
   @media (prefers-reduced-motion: no-preference) {
     figure img {
-      transition: transform 400ms ease-out;
+      transition: transform 300ms ease-out;
     }
 
     figure:hover img {
