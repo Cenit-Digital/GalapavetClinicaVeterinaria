@@ -1,4 +1,4 @@
-import React, { useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { GALERIA, type EntradaGaleria } from '../data/galeria'
 import { hrefDeDestino } from '../lib/hrefDeDestino'
 import {
@@ -45,6 +45,21 @@ function Flecha({ sentido }: { sentido: Sentido }): React.JSX.Element {
 export function Galeria({ catalogo = GALERIA }: GaleriaProps = {}): React.JSX.Element | null {
   const pistaRef = useRef<HTMLDivElement>(null)
   const validas = entradasValidas(catalogo)
+  const enPausaRef = useRef(false)
+
+  // Avance automático; se detiene al pasar el puntero, al enfocar y con "menos movimiento".
+  useEffect(() => {
+    const temporizador = window.setInterval(() => {
+      const pista = pistaRef.current
+      if (pista === null || enPausaRef.current || document.hidden || prefiereMenosMovimiento(window.matchMedia)) return
+      const ancho = pista.querySelector('figure')?.getBoundingClientRect().width ?? 0
+      const solicitud = calcularSolicitudDeDesplazamiento(ancho, 'siguiente', false)
+      if (solicitud === null) return
+      if (pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 4) pista.scrollTo({ left: 0, behavior: 'smooth' })
+      else pista.scrollBy({ left: solicitud.distanciaPx, behavior: 'smooth' })
+    }, 3500)
+    return () => window.clearInterval(temporizador)
+  }, [])
 
   // Guardián generalizado deliberadamente de `catalogo.length === 0` (lo que
   // @s15 exigía en rojo) a `validas.length === 0`: mismo modo de error "dato
@@ -103,7 +118,7 @@ export function Galeria({ catalogo = GALERIA }: GaleriaProps = {}): React.JSX.El
           que sugiere el linter para role="group" -- address, details,
           fieldset, hgroup, optgroup -- no encajan aquí). */}
       {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex jsx-a11y/prefer-tag-over-role */}
-      <div ref={pistaRef} role="group" aria-label="Fotografías de la galería" tabIndex={0} className={styles.pista}>
+      <div ref={pistaRef} role="group" aria-label="Fotografías de la galería" tabIndex={0} onPointerEnter={() => { enPausaRef.current = true }} onPointerLeave={() => { enPausaRef.current = false }} onFocus={() => { enPausaRef.current = true }} onBlur={() => { enPausaRef.current = false }} className={styles.pista}>
         {validas.map((entrada) => (
           <figure key={entrada.nombre}>
             <img src={hrefDeDestino(entrada.src)} alt={entrada.nombre} width={800} height={600} loading="lazy" decoding="async" />

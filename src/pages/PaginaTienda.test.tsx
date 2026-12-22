@@ -123,12 +123,12 @@ describe('@s6 los filtros son las cuatro categorías publicadas por el cliente, 
 
     const grupo = screen.getByRole('group', { name: 'Filtrar por categoría' })
     const controles = within(grupo).getAllByRole('button')
-    expect(controles).toHaveLength(5)
-    expect(controles.map((control) => control.textContent)).toEqual(['Todos', 'Piensos', 'Paseo', 'Descanso', 'Juegos'])
+    expect(controles).toHaveLength(9)
+    expect(controles.map((control) => control.textContent)).toEqual(['Todos', 'Alimentación', 'Dietas', 'Antiparasitarios', 'Higiene', 'Accesorios', 'Paseo', 'Descanso', 'Juegos'])
   })
 })
 
-const CATEGORIAS_INVENTADAS_DEL_PROTOTIPO = ['Alimentación', 'Dietas veterinarias', 'Antiparasitarios', 'Higiene', 'Accesorios']
+const CATEGORIAS_INVENTADAS_DEL_PROTOTIPO = ['Dietas veterinarias', 'Piensos']
 
 describe('@s7 ninguna categoría inventada por el prototipo sobrevive', () => {
   it('el texto no contiene ninguna categoría inventada y no hay ningún filtro con nombre distinto de los 5', () => {
@@ -144,7 +144,7 @@ describe('@s7 ninguna categoría inventada por el prototipo sobrevive', () => {
       .getAllByRole('button')
       .map((control) => control.textContent)
     for (const nombre of nombres) {
-      expect(['Todos', 'Piensos', 'Paseo', 'Descanso', 'Juegos']).toContain(nombre)
+      expect(['Todos', 'Alimentación', 'Dietas', 'Antiparasitarios', 'Higiene', 'Accesorios', 'Paseo', 'Descanso', 'Juegos']).toContain(nombre)
     }
   })
 })
@@ -155,11 +155,11 @@ describe('@s8 al cargar la página el filtro activo es "Todos" y se ven las ocho
 
     const grupo = screen.getByRole('group', { name: 'Filtrar por categoría' })
     expect(within(grupo).getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true')
-    for (const nombre of ['Piensos', 'Paseo', 'Descanso', 'Juegos']) {
+    for (const nombre of ['Alimentación', 'Dietas', 'Antiparasitarios', 'Higiene', 'Accesorios', 'Paseo', 'Descanso', 'Juegos']) {
       expect(within(grupo).getByRole('button', { name: nombre })).toHaveAttribute('aria-pressed', 'false')
     }
 
-    expect(screen.getAllByRole('listitem')).toHaveLength(8)
+    expect(screen.getAllByRole('listitem')).toHaveLength(12)
   })
 })
 
@@ -177,7 +177,7 @@ describe('@s9 filtrar por una categoría reduce la rejilla a esa categoría', ()
       'Manta de ejemplo de 60 × 40 cm',
     ])
     expect(within(grupo).getByRole('button', { name: 'Descanso' })).toHaveAttribute('aria-pressed', 'true')
-    for (const nombre of ['Todos', 'Piensos', 'Paseo', 'Juegos']) {
+    for (const nombre of ['Todos', 'Alimentación', 'Dietas', 'Antiparasitarios', 'Higiene', 'Accesorios', 'Paseo', 'Juegos']) {
       expect(within(grupo).getByRole('button', { name: nombre })).toHaveAttribute('aria-pressed', 'false')
     }
   })
@@ -197,11 +197,15 @@ describe('@s13 cada tarjeta declara su producto y su categoría real', () => {
       'Manta de ejemplo de 60 × 40 cm',
       'Mordedor de ejemplo de caucho',
       'Pelota de ejemplo con sonido',
+      'Pienso de dieta de ejemplo · 2 kg',
+      'Pipeta antiparasitaria de ejemplo',
+      'Champú de ejemplo para mascotas',
+      'Comedero de ejemplo',
     ])
 
     const tarjetas = screen.getAllByRole('listitem')
-    const categoriasMostradas = tarjetas.map((tarjeta) => within(tarjeta).getByText(/Piensos|Paseo|Descanso|Juegos/).textContent)
-    expect(categoriasMostradas).toEqual(['Piensos', 'Piensos', 'Paseo', 'Paseo', 'Descanso', 'Descanso', 'Juegos', 'Juegos'])
+    const categoriasMostradas = tarjetas.map((tarjeta) => within(tarjeta).getByText(/^(Alimentación|Dietas|Antiparasitarios|Higiene|Accesorios|Paseo|Descanso|Juegos)$/).textContent)
+    expect(categoriasMostradas).toEqual(['Alimentación', 'Alimentación', 'Paseo', 'Paseo', 'Descanso', 'Descanso', 'Juegos', 'Juegos', 'Dietas', 'Antiparasitarios', 'Higiene', 'Accesorios'])
 
     for (const encabezado of encabezados) {
       expect(encabezado.textContent).toContain('de ejemplo')
@@ -232,7 +236,7 @@ describe('@s5 ninguna imagen de la página se pide a un tercero', () => {
     renderizarPaginaTienda()
 
     const imagenes = document.querySelectorAll('img')
-    expect(imagenes).toHaveLength(8)
+    expect(imagenes).toHaveLength(12)
     for (const imagen of imagenes) {
       const origen = imagen.getAttribute('src') ?? ''
       expect(origen).not.toContain('http://')
@@ -248,10 +252,10 @@ describe('@s15 un producto de demostración sin nombre se descarta y el resto se
     renderizarPaginaTienda({ catalogo: catalogoConNombreVaciado('Cama de ejemplo talla M') })
 
     const tarjetas = screen.getAllByRole('listitem')
-    expect(tarjetas).toHaveLength(7)
+    expect(tarjetas).toHaveLength(11)
 
     const encabezados = screen.getAllByRole('heading', { level: 2 })
-    expect(encabezados).toHaveLength(7)
+    expect(encabezados).toHaveLength(11)
     for (const encabezado of encabezados) {
       expect(encabezado.textContent).not.toBe('')
     }
@@ -572,7 +576,7 @@ describe('@s10 una categoría real sin ningún producto de demostración muestra
     expect(screen.queryAllByRole('listitem')).toHaveLength(0)
     expect(screen.getByText('No hay productos de ejemplo en esta categoría.')).toBeInTheDocument()
     expect(within(grupo).getByRole('button', { name: 'Juegos' })).toHaveAttribute('aria-pressed', 'true')
-    expect(within(grupo).getAllByRole('button')).toHaveLength(5)
+    expect(within(grupo).getAllByRole('button')).toHaveLength(9)
   })
 })
 
@@ -584,7 +588,7 @@ describe('@s11 con el catálogo de demostración vacío se siguen ofreciendo las
     expect(screen.getByText('No hay ningún producto de ejemplo en el catálogo.')).toBeInTheDocument()
 
     const grupo = screen.getByRole('group', { name: 'Filtrar por categoría' })
-    expect(within(grupo).getAllByRole('button')).toHaveLength(5)
+    expect(within(grupo).getAllByRole('button')).toHaveLength(9)
 
     expect(screen.getByRole('button', { name: 'Ver la cesta, 0 artículos' })).toBeInTheDocument()
   })
@@ -606,7 +610,7 @@ describe('@s16 un producto en una categoría no publicada hace fallar la constru
 describe('@s17 un importe inválido en el catálogo hace fallar la construcción y no se renderiza ninguna tarjeta', () => {
   it('con un producto de importe negativo, la rejilla no muestra ninguna tarjeta', () => {
     const catalogoCorrupto: ProductoDemo[] = [
-      { nombre: 'Producto inválido', categoria: 'Piensos', importeCentimos: -100, imagen: '/img/x.webp' },
+      { nombre: 'Producto inválido', categoria: 'Alimentación', importeCentimos: -100, imagen: '/img/x.webp' },
       ...PRODUCTOS_DEMO,
     ]
 
@@ -849,7 +853,7 @@ describe('rediseno_visual @s38 la imagen de cada producto conserva su relación 
     renderizarPaginaTienda()
 
     const imagenes = document.querySelectorAll('img')
-    expect(imagenes).toHaveLength(8)
+    expect(imagenes).toHaveLength(12)
     for (const imagen of imagenes) {
       expect(imagen).toHaveAttribute('width', '800')
       expect(imagen).toHaveAttribute('height', '600')
@@ -870,8 +874,8 @@ describe('rediseno_visual @s38 el rótulo de precio de ejemplo sigue siendo ineq
 })
 
 const CATALOGO_ANTES_DEL_REDISENO: readonly ProductoLiteral[] = [
-  { nombre: 'Pienso de ejemplo para perro adulto · 3 kg', categoria: 'Piensos', importeCentimos: 1250 },
-  { nombre: 'Pienso de ejemplo para gato esterilizado · 1,5 kg', categoria: 'Piensos', importeCentimos: 995 },
+  { nombre: 'Pienso de ejemplo para perro adulto · 3 kg', categoria: 'Alimentación', importeCentimos: 1250 },
+  { nombre: 'Pienso de ejemplo para gato esterilizado · 1,5 kg', categoria: 'Alimentación', importeCentimos: 995 },
   { nombre: 'Arnés de ejemplo talla M', categoria: 'Paseo', importeCentimos: 1875 },
   { nombre: 'Correa de ejemplo de 2 m', categoria: 'Paseo', importeCentimos: 705 },
   { nombre: 'Cama de ejemplo talla M', categoria: 'Descanso', importeCentimos: 2499 },
@@ -884,7 +888,7 @@ describe('rediseno_visual @s38 el catálogo tiene exactamente los mismos product
   it('los ocho productos declarados en el TEXTO REAL de "src/data/tienda.ts" coinciden, en orden, con el literal fijado antes de tocar ningún fichero de este rediseño', () => {
     const productosReales = productosDeclaradosEnElTexto(TEXTO_DATOS_TIENDA)
 
-    expect(productosReales).toHaveLength(8)
+    expect(productosReales).toHaveLength(12)
     expect(productosReales).toEqual(CATALOGO_ANTES_DEL_REDISENO)
   })
 

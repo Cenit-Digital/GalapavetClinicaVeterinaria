@@ -82,4 +82,25 @@ export const CAMPANAS_DEMO: readonly CampanaDemo[] = [
     bloque: BLOQUE_ESPECIALIDADES,
     puntos: puntosDelBloque(BLOQUE_ESPECIALIDADES),
   },
+  {
+    id: 'desparasitacion',
+    titulo: 'Desparasitación',
+    imagen: '/img/campanas/vacunaciones.webp',
+    bloque: BLOQUE_MEDICINA_GENERAL,
+    puntos: puntosDelBloque(BLOQUE_MEDICINA_GENERAL),
+  },
+  {
+    id: 'microchip',
+    titulo: 'Microchip',
+    imagen: '/img/campanas/chequeo.webp',
+    bloque: BLOQUE_MEDICINA_GENERAL,
+    puntos: puntosDelBloque(BLOQUE_MEDICINA_GENERAL),
+  },
+  {
+    id: 'preventiva',
+    titulo: 'Medicina preventiva',
+    imagen: '/img/campanas/chequeo.webp',
+    bloque: BLOQUE_MEDICINA_GENERAL,
+    puntos: puntosDelBloque(BLOQUE_MEDICINA_GENERAL),
+  },
 ] as const satisfies readonly CampanaDemo[]

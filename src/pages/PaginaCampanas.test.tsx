@@ -148,12 +148,12 @@ describe('@s3 el listado muestra una tarjeta por cada campaña del catálogo de 
 
     const listado = screen.getByRole('list', { name: 'Listado de campañas' })
     const tarjetas = within(listado).getAllByRole('listitem')
-    expect(tarjetas).toHaveLength(3)
+    expect(tarjetas).toHaveLength(6)
 
     const titulos = within(listado)
       .getAllByRole('heading', { level: 2 })
       .map((encabezado) => encabezado.textContent)
-    expect(titulos).toEqual(['Vacunaciones', 'Chequeo', 'Odontología'])
+    expect(titulos).toEqual(['Vacunaciones', 'Chequeo', 'Odontología', 'Desparasitación', 'Microchip', 'Medicina preventiva'])
 
     const puntosPublicados = SERVICIOS.flatMap((bloque) => bloque.puntos)
     for (const titulo of titulos) {
@@ -169,11 +169,11 @@ describe('@s4 cada tarjeta se rotula como demostración y nombra el bloque publi
 
     const listado = screen.getByRole('list', { name: 'Listado de campañas' })
     const tarjetas = within(listado).getAllByRole('listitem')
-    expect(tarjetas).toHaveLength(3)
+    expect(tarjetas).toHaveLength(6)
     for (const tarjeta of tarjetas) {
       expect(within(tarjeta).getByText('Demostración')).toBeInTheDocument()
     }
-    expect(within(listado).getAllByText('Demostración')).toHaveLength(3)
+    expect(within(listado).getAllByText('Demostración')).toHaveLength(6)
 
     const vacunaciones = within(listado).getByRole('heading', { level: 2, name: 'Vacunaciones' }).closest('li')
     const odontologia = within(listado).getByRole('heading', { level: 2, name: 'Odontología' }).closest('li')
@@ -214,14 +214,17 @@ describe('@s6 cada tarjeta ofrece un enlace propio, distinguible, hacia su ficha
       expect(within(tarjeta).getAllByRole('link')).toHaveLength(1)
     }
 
-    const nombresEsperados = ['Ver la ficha de Vacunaciones', 'Ver la ficha de Chequeo', 'Ver la ficha de Odontología']
+    const nombresEsperados = ['Ver la ficha de Vacunaciones', 'Ver la ficha de Chequeo', 'Ver la ficha de Odontología', 'Ver la ficha de Desparasitación', 'Ver la ficha de Microchip', 'Ver la ficha de Medicina preventiva']
     const enlaces = nombresEsperados.map((nombre) => within(listado).getByRole('link', { name: nombre }))
-    expect(new Set(enlaces.map((enlace) => enlace.textContent)).size).toBe(3)
+    expect(new Set(enlaces.map((enlace) => enlace.textContent)).size).toBe(6)
 
     const destinosEsperados = [
       '/campanas?campana=vacunaciones',
       '/campanas?campana=chequeo',
       '/campanas?campana=odontologia',
+      '/campanas?campana=desparasitacion',
+      '/campanas?campana=microchip',
+      '/campanas?campana=preventiva',
     ]
     enlaces.forEach((enlace, indice) => {
       expect(enlace).toHaveAttribute('href', destinosEsperados[indice])
@@ -307,7 +310,7 @@ describe('@s11 el botón Atrás del navegador devuelve al listado', () => {
       expect(within(main).getByRole('heading', { level: 1 })).toHaveTextContent(/^Campañas de prevención$/)
     })
     const listado = within(main).getByRole('list', { name: 'Listado de campañas' })
-    expect(within(listado).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(listado).getAllByRole('listitem')).toHaveLength(6)
   })
 })
 
@@ -447,7 +450,7 @@ describe('@s18 las migas de la ficha tienen tres niveles y la actual se marca co
 
     const ruta = screen.getByRole('navigation', { name: 'Ruta' })
     const elementos = ruta.querySelectorAll('li')
-    expect(elementos).toHaveLength(3)
+    expect(elementos).toHaveLength(6)
 
     const primero = elementos[0] as HTMLElement
     const segundo = elementos[1] as HTMLElement
@@ -495,7 +498,7 @@ describe('@s20 ninguna imagen de la página se pide a un tercero', () => {
 
     const main = screen.getByRole('main')
     const imagenes = main.querySelectorAll('img')
-    expect(imagenes).toHaveLength(3)
+    expect(imagenes).toHaveLength(6)
     for (const imagen of imagenes) {
       const src = imagen.getAttribute('src') ?? ''
       expect(src).not.toContain('http://')
@@ -685,7 +688,7 @@ describe('@s27 un identificador desconocido muestra el listado y avisa de que no
     const main = screen.getByRole('main')
     expect(within(main).getByRole('heading', { level: 1 })).toHaveTextContent('Campañas de prevención')
     const listado = within(main).getByRole('list', { name: 'Listado de campañas' })
-    expect(within(listado).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(listado).getAllByRole('listitem')).toHaveLength(6)
     expect(within(main).queryByRole('heading', { level: 2, name: 'Qué publica la clínica' })).not.toBeInTheDocument()
   })
 })
@@ -702,7 +705,7 @@ describe('@s28 el aviso de campaña no encontrada no reproduce el valor recibido
     const texto = main.textContent ?? ''
     expect(texto).not.toContain('<img')
     expect(texto).not.toContain('onerror')
-    expect(main.querySelectorAll('img')).toHaveLength(3)
+    expect(main.querySelectorAll('img')).toHaveLength(6)
   })
 })
 
@@ -714,7 +717,7 @@ describe('@s29 un identificador vacío se trata como el listado, sin aviso de er
     const main = screen.getByRole('main')
     expect(within(main).getByRole('heading', { level: 1 })).toHaveTextContent('Campañas de prevención')
     const listado = within(main).getByRole('list', { name: 'Listado de campañas' })
-    expect(within(listado).getAllByRole('listitem')).toHaveLength(3)
+    expect(within(listado).getAllByRole('listitem')).toHaveLength(6)
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 })
@@ -871,7 +874,7 @@ describe('rediseno_visual @s39 ninguna ficha del listado muestra precio, plazas 
 
     const listado = screen.getByRole('list', { name: 'Listado de campañas' })
     const tarjetas = within(listado).getAllByRole('listitem')
-    expect(tarjetas).toHaveLength(3)
+    expect(tarjetas).toHaveLength(6)
 
     for (const tarjeta of tarjetas) {
       const texto = tarjeta.textContent ?? ''

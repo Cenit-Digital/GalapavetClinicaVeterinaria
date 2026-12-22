@@ -38,6 +38,19 @@
   margin-top: clamp(36px, 5vw, 54px);
 }
 
+// Reparto 2-1-2 (reunión del 16-08): dos columnas y la tercera tarjeta centrada.
+@media (min-width: 720px) {
+  .rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rejilla > :nth-child(3) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - #{espaciado(24)} / 2);
+  }
+}
+
 .tarjeta {
   @include tarjeta;
 
