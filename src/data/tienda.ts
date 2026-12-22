@@ -84,24 +84,24 @@ export const PRODUCTOS_DEMO: readonly ProductoDemo[] = [
     nombre: 'Pienso de dieta de ejemplo · 2 kg',
     categoria: 'Dietas',
     importeCentimos: 1690,
-    imagen: '/img/tienda/pienso-perro-adulto.webp',
+    imagen: '/img/tienda/pienso-dieta.webp',
   },
   {
     nombre: 'Pipeta antiparasitaria de ejemplo',
     categoria: 'Antiparasitarios',
     importeCentimos: 1120,
-    imagen: '/img/tienda/pienso-gato-esterilizado.webp',
+    imagen: '/img/tienda/pipeta-antiparasitaria.webp',
   },
   {
     nombre: 'Champú de ejemplo para mascotas',
     categoria: 'Higiene',
     importeCentimos: 750,
-    imagen: '/img/tienda/manta-60x40.webp',
+    imagen: '/img/tienda/champu.webp',
   },
   {
     nombre: 'Comedero de ejemplo',
     categoria: 'Accesorios',
     importeCentimos: 890,
-    imagen: '/img/tienda/mordedor-caucho.webp',
+    imagen: '/img/tienda/comedero.webp',
   },
 ] as const satisfies readonly ProductoDemo[]

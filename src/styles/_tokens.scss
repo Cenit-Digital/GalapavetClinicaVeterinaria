@@ -202,3 +202,20 @@
   --sombra-reposo: 0 6px 18px rgba(83, 28, 75, 0.07);
   --sombra-elevada: 0 18px 45px rgba(83, 28, 75, 0.1);
 }
+
+// Reunión del 16/08/2026 (10:29–11:26 y 13:29): versión de comparación con un
+// morado CLARO solo en Campañas, sobre la paleta actual. Se activa con
+// "?morado=1". Reutiliza valores ya contrastados de la variante "marca".
+html[data-morado]:is(:not([data-variante]), [data-variante='clinica']) {
+  [data-seccion-campanas] {
+    --color-fondo-alterno: #F4EEF3;
+    --color-acento-suave: #F4EEF3;
+    --color-acento-tinta: #77286B;
+    --color-primario: #77286B;
+    --color-primario-fuerte: #6B2460;
+  }
+
+  body:has(main[data-seccion-campanas]) {
+    background-color: #F4EEF3;
+  }
+}

@@ -18,6 +18,19 @@ function elementoRaiz(): HTMLElement {
   return elemento
 }
 
+/** "?morado=1" enseña la versión con morado claro en Campañas y "?morado=0" la quita; se recuerda en la pestaña. */
+function aplicarVersionMorada(): void {
+  try {
+    const pedido = new URLSearchParams(window.location.search).get('morado')
+    if (pedido !== null) window.sessionStorage.setItem('galapavet-morado', pedido)
+    document.documentElement.toggleAttribute('data-morado', window.sessionStorage.getItem('galapavet-morado') === '1')
+  } catch {
+    // Sin almacenamiento se pinta la versión actual.
+  }
+}
+
+aplicarVersionMorada()
+
 const arbol: React.JSX.Element = <App />
 
 ReactDOM.createRoot(elementoRaiz()).render(arbol)

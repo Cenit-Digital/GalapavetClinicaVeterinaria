@@ -54,7 +54,7 @@ export function Landing({ calleDireccion = datosNegocio.direccion.calle }: Landi
       <div id="servicios" className={styles.seccion}>
         <Servicios />
       </div>
-      <div className={styles.seccionAlterna}>
+      <div className={styles.seccionAlterna} data-seccion-campanas>
         <CampanasPortada />
       </div>
       <div id="equipo" className={styles.seccion}>
