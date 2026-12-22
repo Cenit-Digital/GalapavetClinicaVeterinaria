@@ -116,8 +116,12 @@ export function Galeria({ catalogo = GALERIA }: GaleriaProps = {}): React.JSX.El
           (@s4), para que el teclado lo alcance aunque no sea un widget. No
           hay tag HTML semántico equivalente para un track de carrusel (los
           que sugiere el linter para role="group" -- address, details,
-          fieldset, hgroup, optgroup -- no encajan aquí). */}
-      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex jsx-a11y/prefer-tag-over-role */}
+          fieldset, hgroup, optgroup -- no encajan aquí).
+          Los manejadores de puntero y foco no convierten la pista en un
+          control: solo pausan el avance automático mientras alguien la mira o
+          la recorre (WCAG 2.2.2), y no añaden ninguna acción que el teclado
+          no tenga ya. */}
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex jsx-a11y/prefer-tag-over-role jsx-a11y/no-noninteractive-element-interactions */}
       <div ref={pistaRef} role="group" aria-label="Fotografías de la galería" tabIndex={0} onPointerEnter={() => { enPausaRef.current = true }} onPointerLeave={() => { enPausaRef.current = false }} onFocus={() => { enPausaRef.current = true }} onBlur={() => { enPausaRef.current = false }} className={styles.pista}>
         {validas.map((entrada) => (
           <figure key={entrada.nombre}>

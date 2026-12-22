@@ -25,7 +25,7 @@ function producto(datos: Partial<ProductoDemo> & Pick<ProductoDemo, 'nombre' | '
 describe('@s16 un producto en una categoría que el cliente no publica hace fallar la construcción', () => {
   it('lanza un error cuyo mensaje contiene "categoría no publicada"', () => {
     const catalogoCorrupto: ProductoDemo[] = [
-      { nombre: 'Producto de ejemplo', categoria: 'Antiparasitarios', importeCentimos: 100, imagen: '/img/x.webp' },
+      { nombre: 'Producto de ejemplo', categoria: 'Piensos', importeCentimos: 100, imagen: '/img/x.webp' },
     ]
 
     expect(() => construirCatalogoTienda(catalogoCorrupto)).toThrowError(/categoría no publicada/)
@@ -33,7 +33,7 @@ describe('@s16 un producto en una categoría que el cliente no publica hace fall
 
   it('lo lanzado es una instancia real de Error con el mensaje exacto, no un valor vacío', () => {
     const catalogoCorrupto: ProductoDemo[] = [
-      { nombre: 'Producto de ejemplo', categoria: 'Antiparasitarios', importeCentimos: 100, imagen: '/img/x.webp' },
+      { nombre: 'Producto de ejemplo', categoria: 'Piensos', importeCentimos: 100, imagen: '/img/x.webp' },
     ]
 
     let lanzado: unknown
@@ -44,14 +44,14 @@ describe('@s16 un producto en una categoría que el cliente no publica hace fall
     }
 
     expect(lanzado).toBeInstanceOf(Error)
-    expect((lanzado as Error).message).toBe('El producto "Producto de ejemplo" declara la categoría no publicada "Antiparasitarios"')
+    expect((lanzado as Error).message).toBe('El producto "Producto de ejemplo" declara la categoría no publicada "Piensos"')
   })
 })
 
 describe('@s17 un importe inválido en el catálogo hace fallar la construcción', () => {
   it('un importe negativo lanza un error cuyo mensaje contiene "importe inválido"', () => {
     const catalogoCorrupto: ProductoDemo[] = [
-      { nombre: 'Producto de ejemplo', categoria: 'Piensos', importeCentimos: -100, imagen: '/img/x.webp' },
+      { nombre: 'Producto de ejemplo', categoria: 'Alimentación', importeCentimos: -100, imagen: '/img/x.webp' },
     ]
 
     expect(() => construirCatalogoTienda(catalogoCorrupto)).toThrowError(/importe inválido/)
@@ -59,7 +59,7 @@ describe('@s17 un importe inválido en el catálogo hace fallar la construcción
 
   it('un importe que no es un número entero de céntimos lanza el mismo error', () => {
     const catalogoCorrupto: ProductoDemo[] = [
-      { nombre: 'Producto de ejemplo', categoria: 'Piensos', importeCentimos: 12.5, imagen: '/img/x.webp' },
+      { nombre: 'Producto de ejemplo', categoria: 'Alimentación', importeCentimos: 12.5, imagen: '/img/x.webp' },
     ]
 
     expect(() => construirCatalogoTienda(catalogoCorrupto)).toThrowError(/importe inválido/)
@@ -67,7 +67,7 @@ describe('@s17 un importe inválido en el catálogo hace fallar la construcción
 
   it('lo lanzado es una instancia real de Error con el mensaje exacto, no un valor vacío', () => {
     const catalogoCorrupto: ProductoDemo[] = [
-      { nombre: 'Producto de ejemplo', categoria: 'Piensos', importeCentimos: -100, imagen: '/img/x.webp' },
+      { nombre: 'Producto de ejemplo', categoria: 'Alimentación', importeCentimos: -100, imagen: '/img/x.webp' },
     ]
 
     let lanzado: unknown
@@ -85,7 +85,7 @@ describe('@s17 un importe inválido en el catálogo hace fallar la construcción
 describe('@s17 refuerzo: un importe de exactamente 0 céntimos es válido (mayor o igual que cero)', () => {
   it('construirCatalogoTienda no lanza y conserva el producto con importeCentimos: 0', () => {
     const catalogo: ProductoDemo[] = [
-      { nombre: 'Producto de ejemplo', categoria: 'Piensos', importeCentimos: 0, imagen: '/img/x.webp' },
+      { nombre: 'Producto de ejemplo', categoria: 'Alimentación', importeCentimos: 0, imagen: '/img/x.webp' },
     ]
 
     expect(() => construirCatalogoTienda(catalogo)).not.toThrow()
@@ -276,7 +276,7 @@ describe('@s36 una cantidad que no es un entero se rechaza y deja la cesta intac
 describe('@s32/@s37/@s38 calcularResumenCesta calcula líneas, total y número de artículos en céntimos enteros', () => {
   const catalogo: readonly ProductoDemo[] = [
     producto({ nombre: 'Cama de ejemplo talla M', categoria: 'Descanso', importeCentimos: 2499 }),
-    producto({ nombre: 'Pienso de ejemplo para gato esterilizado · 1,5 kg', categoria: 'Piensos', importeCentimos: 995 }),
+    producto({ nombre: 'Pienso de ejemplo para gato esterilizado · 1,5 kg', categoria: 'Alimentación', importeCentimos: 995 }),
     producto({ nombre: 'Correa de ejemplo de 2 m', categoria: 'Paseo', importeCentimos: 705 }),
   ]
 
@@ -379,7 +379,7 @@ describe('@s31 vaciarCesta deja el estado sin ninguna línea', () => {
 describe('@s15 un producto con el nombre vacío se descarta, el resto se conserva', () => {
   it('de 3 productos con uno con nombre vacío, construirCatalogoTienda devuelve solo los otros 2', () => {
     const catalogo: ProductoDemo[] = [
-      producto({ nombre: 'a', categoria: 'Piensos' }),
+      producto({ nombre: 'a', categoria: 'Alimentación' }),
       producto({ nombre: '', categoria: 'Paseo' }),
       producto({ nombre: 'c', categoria: 'Descanso' }),
     ]
@@ -388,7 +388,7 @@ describe('@s15 un producto con el nombre vacío se descarta, el resto se conserv
   })
 
   it('un nombre solo de espacios también se descarta', () => {
-    const catalogo: ProductoDemo[] = [producto({ nombre: '   ', categoria: 'Piensos' })]
+    const catalogo: ProductoDemo[] = [producto({ nombre: '   ', categoria: 'Alimentación' })]
 
     expect(construirCatalogoTienda(catalogo)).toEqual([])
   })
@@ -396,7 +396,7 @@ describe('@s15 un producto con el nombre vacío se descarta, el resto se conserv
 
 describe('@s9/@s10 filtrarProductosPorCategoria', () => {
   const catalogo: readonly ProductoDemo[] = [
-    producto({ nombre: 'a', categoria: 'Piensos' }),
+    producto({ nombre: 'a', categoria: 'Alimentación' }),
     producto({ nombre: 'b', categoria: 'Descanso' }),
     producto({ nombre: 'c', categoria: 'Descanso' }),
   ]
