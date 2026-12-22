@@ -29,18 +29,18 @@ export interface ProductoDemo {
   readonly imagen: string
 }
 
-export const CATEGORIAS_TIENDA: readonly string[] = ['Piensos', 'Paseo', 'Descanso', 'Juegos'] as const
+export const CATEGORIAS_TIENDA: readonly string[] = ['Alimentación', 'Dietas', 'Antiparasitarios', 'Higiene', 'Accesorios', 'Paseo', 'Descanso', 'Juegos'] as const
 
 export const PRODUCTOS_DEMO: readonly ProductoDemo[] = [
   {
     nombre: 'Pienso de ejemplo para perro adulto · 3 kg',
-    categoria: 'Piensos',
+    categoria: 'Alimentación',
     importeCentimos: 1250, // 12,50 €
     imagen: '/img/tienda/pienso-perro-adulto.webp',
   },
   {
     nombre: 'Pienso de ejemplo para gato esterilizado · 1,5 kg',
-    categoria: 'Piensos',
+    categoria: 'Alimentación',
     importeCentimos: 995, // 9,95 €
     imagen: '/img/tienda/pienso-gato-esterilizado.webp',
   },
@@ -79,5 +79,29 @@ export const PRODUCTOS_DEMO: readonly ProductoDemo[] = [
     categoria: 'Juegos',
     importeCentimos: 315, // 3,15 €
     imagen: '/img/tienda/pelota-con-sonido.webp',
+  },
+  {
+    nombre: 'Pienso de dieta de ejemplo · 2 kg',
+    categoria: 'Dietas',
+    importeCentimos: 1690,
+    imagen: '/img/tienda/pienso-perro-adulto.webp',
+  },
+  {
+    nombre: 'Pipeta antiparasitaria de ejemplo',
+    categoria: 'Antiparasitarios',
+    importeCentimos: 1120,
+    imagen: '/img/tienda/pienso-gato-esterilizado.webp',
+  },
+  {
+    nombre: 'Champú de ejemplo para mascotas',
+    categoria: 'Higiene',
+    importeCentimos: 750,
+    imagen: '/img/tienda/manta-60x40.webp',
+  },
+  {
+    nombre: 'Comedero de ejemplo',
+    categoria: 'Accesorios',
+    importeCentimos: 890,
+    imagen: '/img/tienda/mordedor-caucho.webp',
   },
 ] as const satisfies readonly ProductoDemo[]

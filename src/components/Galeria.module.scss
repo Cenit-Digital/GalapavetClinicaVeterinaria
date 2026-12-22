@@ -153,6 +153,16 @@ $inicio-de-columna: max(var(--sangrado-lateral), calc((100% - #{$ancho-maximo-co
     }
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    figure img {
+      transition: transform 400ms ease-out;
+    }
+
+    figure:hover img {
+      transform: scale(1.07);
+    }
+  }
+
   // El propio desplazamiento "smooth" ya lo decide `Galeria-logica.ts`
   // (`prefiereMenosMovimiento`) en JS; esta regla es la cobertura CSS
   // equivalente para cualquier `scroll-behavior` que dependa de CSS puro.
