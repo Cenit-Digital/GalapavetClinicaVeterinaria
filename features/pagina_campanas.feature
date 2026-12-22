@@ -32,6 +32,14 @@
 #   único "Demostración" y los literales de error "precio no confirmado" y
 #   "vigencia no confirmada". Esta feature los reutiliza sin cambiarlos.
 #
+# ENMIENDA 22/12/2026 (reunión del 16/08/2026, 04:21–05:01 y 08:56)
+#
+# El catálogo de demo pasa de TRES a SEIS campañas: a "Vacunaciones", "Chequeo" y
+# "Odontología" se suman "Desparasitación", "Microchip" y "Medicina preventiva",
+# todas sobre puntos publicados del bloque "Medicina general". Donde los
+# escenarios de abajo enumeran las tres primeras, el catálogo vigente son las
+# seis. Mismas reglas: rótulo "Demostración", sin precio, vigencia ni plazas.
+#
 # QUÉ SE APARTA DEL PROTOTIPO Y POR QUÉ
 #
 #  1. LOS PRECIOS DESAPARECEN. El prototipo declaraba `precio` ('49 €', '−25 %',

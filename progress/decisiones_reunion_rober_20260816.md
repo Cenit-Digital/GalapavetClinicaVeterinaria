@@ -33,3 +33,11 @@ Solo los puntos **3, 4 y 9** (urgencias) más los tres arreglos de cabecera que
 pidió Pablo por escrito: navegación al borde derecho, aire entre "Galapavet" y su
 descriptor, y el botón "Tienda" igual al del prototipo. El resto de la tabla queda
 como trabajo pendiente identificado, no hecho.
+
+## Estado a 22/12/2026
+
+Hechos: 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13, 14, 15 y 16 (la versión con morado claro se ve con `?morado=1`).
+
+No se aplica: 6 (6 tarjetas de equipo), porque la Decisión 4 de `project-spec.md` deja solo a las 2 personas reales.
+
+Fuera de la tabla: «seguimiento y control del dolor» (01:21) no se añade a Servicios, porque Galapavet no lo publica.
